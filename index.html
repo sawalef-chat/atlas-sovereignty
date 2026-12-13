@@ -820,7 +820,7 @@
   <section id="selectionScreen">
     <div class="select-hero">
       <div>
-        <h1>⚔️ أطلس السيادة — محاكاة الاستراتيجية الكبرى</h1>
+        <h1>⚔️ أطلس السيادة — محاكاة استراتيجية كبرى</h1>
         <p>اختر دولتك الحقيقية لقيادة الجيوش، إدارة البنك المركزي والمنظمات (أوبك، الناتو، الفيتو P5، التكتلات)، وخوض الحروب والتحالفات والقرارات المصيرية.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -954,6 +954,8 @@
         <button id="closeAttackModalBtn" class="btn-dark icon-btn" style="width:28px; height:28px;">✕</button>
       </div>
       <div class="modal-body">
+        <div id="atkDistantGuideBox" class="vassal-terms-box"></div>
+
         <div class="info-box">
           <label style="display:block; font-size:11px; color:var(--gold-light); font-weight:800; margin-bottom:5px;">📍 جبهة قيادة الهجوم الرئيسية:</label>
           <select id="atkOriginSelect" style="width:100%; padding:8px 10px; border-radius:8px; background:#060b16; color:#fff; border:1px solid var(--border-subtle); font-size:12px; font-weight:700;"></select>
@@ -991,7 +993,9 @@
           </div>
         </div>
 
-        <button id="launchAttackBtn" class="btn-rose" style="width:100%; padding:10px; border-radius:10px; font-size:13px;">
+        <div id="atkAlertBanner" class="hidden" style="background:rgba(225,29,72,0.18); border:1px solid rgba(251,113,133,0.55); color:#fecdd3; border-radius:9px; padding:8px 10px; font-size:11px; line-height:1.45;"></div>
+
+        <button id="launchAttackBtn" class="btn-rose" style="width:100%; padding:11px; border-radius:10px; font-size:13px; margin-bottom:14px;">
           🚀 إطلاق الهجوم المشترك الآن
         </button>
       </div>
@@ -1114,69 +1118,14 @@
     const NUCLEAR_TECH_IDS = new Set(["US", "RU", "CN", "FR", "UK", "JP", "KR", "IN", "DE", "CA", "PK"]);
 
     const ORG_CATALOG = [
-      {
-        id: "OPEC",
-        name: "منظمة أوبك (OPEC) للطاقة",
-        shortTag: "أوبك",
-        desc: "تنسيق حصص إنتاج النفط واستقرار الأسواق وتعزيز العوائد البترولية.",
-        minOil: 0.8,
-        minMoney: 30,
-        minPower: 90,
-        set: OPEC_IDS
-      },
-      {
-        id: "NATO",
-        name: "حلف الناتو (NATO) للدفاع المشترك",
-        shortTag: "الناتو",
-        desc: "مظلة ردع عسكري وأمن جماعي وتنسيق عملياتي بين الدول الأعضاء.",
-        minOil: 0.0,
-        minMoney: 140,
-        minPower: 280,
-        set: NATO_IDS
-      },
-      {
-        id: "P5",
-        name: "مجلس الأمن وحق الفيتو (P5)",
-        shortTag: "فيتو P5",
-        desc: "المقاعد دائمة العضوية ذات حق النقض والغطاء الاستراتيجي الدولي.",
-        minOil: 0.5,
-        minMoney: 650,
-        minPower: 780,
-        set: VETO_P5_IDS
-      },
-      {
-        id: "ECON_BLOC",
-        name: "التكتل الاقتصادي والتجاري العالمي",
-        shortTag: "تكتل اقتصادي",
-        desc: "تكامل تجاري ومالي ورفع كفاءة الدخل والنقد المشترك.",
-        minOil: 0.0,
-        minMoney: 120,
-        minPower: 150,
-        set: ECON_BLOC_IDS
-      },
-      {
-        id: "MARITIME",
-        name: "التحالف الأمني البحري والممرات الدولية",
-        shortTag: "أمن بحري",
-        desc: "حماية المضايق والخطوط الملاحية وتقليص أثر الحصار البحري.",
-        minOil: 0.2,
-        minMoney: 95,
-        minPower: 220,
-        set: MARITIME_IDS
-      },
-      {
-        id: "NUCLEAR_TECH",
-        name: "منظمة الطاقة والابتكار الدفاعي المتقدم",
-        shortTag: "ابتكار نووي/دفاعي",
-        desc: "أبحاث المفاعلات المتقدمة والدفاع الصاروخي والتقنيات الاستراتيجية.",
-        minOil: 0.0,
-        minMoney: 160,
-        minPower: 260,
-        set: NUCLEAR_TECH_IDS
-      }
+      { id: "OPEC", name: "منظمة أوبك (OPEC) للطاقة", shortTag: "أوبك", desc: "تنسيق حصص إنتاج النفط واستقرار الأسواق وتعزيز العوائد البترولية.", minOil: 0.8, minMoney: 30, minPower: 90, set: OPEC_IDS },
+      { id: "NATO", name: "حلف الناتو (NATO) للدفاع المشترك", shortTag: "الناتو", desc: "مظلة ردع عسكري وأمن جماعي وتنسيق عملياتي بين الدول الأعضاء.", minOil: 0.0, minMoney: 140, minPower: 280, set: NATO_IDS },
+      { id: "P5", name: "مجلس الأمن وحق الفيتو (P5)", shortTag: "فيتو P5", desc: "المقاعد دائمة العضوية ذات حق النقض والغطاء الاستراتيجي الدولي.", minOil: 0.5, minMoney: 650, minPower: 780, set: VETO_P5_IDS },
+      { id: "ECON_BLOC", name: "التكتل الاقتصادي والتجاري العالمي", shortTag: "تكتل اقتصادي", desc: "تكامل تجاري ومالي ورفع كفاءة الدخل والنقد المشترك.", minOil: 0.0, minMoney: 120, minPower: 150, set: ECON_BLOC_IDS },
+      { id: "MARITIME", name: "التحالف الأمني البحري والممرات الدولية", shortTag: "أمن بحري", desc: "حماية المضايق والخطوط الملاحية وتقليص أثر الحصار البحري.", minOil: 0.2, minMoney: 95, minPower: 220, set: MARITIME_IDS },
+      { id: "NUCLEAR_TECH", name: "منظمة الطاقة والابتكار الدفاعي المتقدم", shortTag: "ابتكار نووي/دفاعي", desc: "أبحاث المفاعلات المتقدمة والدفاع الصاروخي والتقنيات الاستراتيجية.", minOil: 0.0, minMoney: 160, minPower: 260, set: NUCLEAR_TECH_IDS }
     ];
 
-    /* بيانات الدول بنقاط حدود عالية الدقة وتفاصيل سواحل وحدود متقاربة */
     const GEO_COUNTRIES = [
       ["SA", "السعودية", "المملكة العربية السعودية", "الرياض", "ملكي", "🇸🇦", "الشرق الأوسط", 383.0, 26.5, 10.6, 91, 95, 420, 95, 110, 3, true,
         [[[34.95, 29.52], [35.22, 28.95], [35.35, 28.45], [35.85, 28.20], [36.35, 27.95], [36.65, 27.25], [36.95, 26.55], [37.45, 25.85], [37.95, 25.15], [38.42, 24.30], [38.85, 23.45], [39.05, 22.50], [39.25, 21.55], [39.80, 20.85], [40.35, 20.15], [40.90, 19.25], [41.45, 18.35], [42.00, 17.50], [42.55, 16.65], [42.95, 16.52], [43.35, 16.45], [43.80, 16.80], [44.25, 17.15], [44.95, 17.25], [45.65, 17.35], [46.45, 17.40], [47.25, 17.45], [48.35, 17.60], [49.45, 17.75], [50.65, 18.30], [51.85, 18.85], [52.75, 19.15], [53.65, 19.45], [54.45, 19.80], [55.25, 20.15], [55.23, 20.90], [55.22, 21.65], [55.20, 22.25], [55.18, 22.85], [54.30, 23.15], [53.45, 23.45], [52.50, 23.80], [51.55, 24.15], [51.40, 24.40], [51.25, 24.65], [50.95, 24.95], [50.65, 25.25], [50.40, 25.80], [50.15, 26.35], [49.80, 26.75], [49.45, 27.15], [48.95, 27.55], [48.45, 27.95], [48.20, 28.30], [47.95, 28.65], [47.83, 28.86], [47.72, 29.08], [47.13, 29.08], [46.55, 29.08], [45.95, 29.51], [45.35, 29.95], [44.90, 30.40], [44.45, 30.85], [43.55, 31.25], [42.65, 31.65], [41.95, 31.90], [41.25, 32.15], [40.20, 32.10], [39.15, 32.05], [38.20, 31.80], [37.25, 31.55], [36.85, 31.40], [36.45, 31.25], [36.00, 30.80], [35.55, 30.35], [35.25, 29.93], [34.95, 29.52]]],
@@ -1488,9 +1437,7 @@
       if (!state) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Ignore storage errors
-      }
+      } catch (e) {}
     }
 
     function initSelectionScreen() {
@@ -1613,6 +1560,8 @@
         },
         grandStrategy: "hegemony",
         intelNetworkLevel: 1,
+        allyStaging: {},
+        frontProgress: {},
         logs: []
       };
 
@@ -1733,9 +1682,7 @@
       Object.values(state.countries).filter(c => !c.annexedInto).forEach(c => {
         const [cx, cy] = c.center;
         if (mapView.scale >= 2.5) {
-          provSvg += `
-            <circle cx="${cx}" cy="${cy}" r="${Math.max(3, 12 * invScale)}" fill="none" stroke="rgba(253, 224, 71, 0.25)" stroke-dasharray="${3 * invScale},${2.5 * invScale}" stroke-width="${0.8 * invScale}" pointer-events="none" />
-          `;
+          provSvg += `<circle cx="${cx}" cy="${cy}" r="${Math.max(3, 12 * invScale)}" fill="none" stroke="rgba(253, 224, 71, 0.25)" stroke-dasharray="${3 * invScale},${2.5 * invScale}" stroke-width="${0.8 * invScale}" pointer-events="none" />`;
         }
 
         if (mapView.scale >= 3.0 && Array.isArray(c.cities)) {
@@ -1773,11 +1720,7 @@
           pt.y = cy;
           const screenPt = pt.matrixTransform(ctm);
           return {
-            c,
-            cx,
-            cy,
-            sx: screenPt.x,
-            sy: screenPt.y,
+            c, cx, cy, sx: screenPt.x, sy: screenPt.y,
             priority: (c.id === state.playerId ? 1000 : 0) + (c.id === state.selectedId ? 500 : 0) + (c.major ? 200 : 0) + calcCountryPower(c)
           };
         })
@@ -1787,7 +1730,6 @@
       const badgeW = 68;
       const badgeH = 22;
       const minGap = mapView.scale >= 3.2 ? 4 : 12;
-
       const invScale = 1 / mapView.scale;
       let out = "";
 
@@ -1868,15 +1810,9 @@
       income -= (state.sanctionedByUs || []).length * 0.4;
 
       const myOrgs = p.orgs || [];
-      if (myOrgs.includes("أوبك") && state.opecQuotaMode === "cut") {
-        income += oil * 0.25;
-      }
-      if (myOrgs.includes("تكتل اقتصادي")) {
-        income += 2.6;
-      }
-      if (myOrgs.includes("أمن بحري")) {
-        income += 1.6;
-      }
+      if (myOrgs.includes("أوبك") && state.opecQuotaMode === "cut") income += oil * 0.25;
+      if (myOrgs.includes("تكتل اقتصادي")) income += 2.6;
+      if (myOrgs.includes("أمن بحري")) income += 1.6;
 
       const taxMult = state.policies.taxLevel === "low" ? 0.88 : (state.policies.taxLevel === "high" ? 1.2 : 1.0);
       const fxMult = clamp(cb.fxIndex / 100, 0.78, 1.24);
@@ -1909,6 +1845,238 @@
       document.getElementById("hudInflation").textContent = `${st.inflation}% / ${st.interestRate}%`;
       document.getElementById("hudAP").textContent = `${state.ap} / ${state.maxAp} ⚡`;
       document.getElementById("logCountBadge").textContent = String(state.logs.length);
+    }
+
+    /* === منظومة الحرب الواقعية والتنبيهات والإرشادات === */
+    function getGeoDistanceKm(c1, c2) {
+      if (!c1 || !c2 || !c1.center || !c2.center) return 2600;
+      return Math.round(Math.hypot(c1.center[0] - c2.center[0], c1.center[1] - c2.center[1]) * 38);
+    }
+
+    function hasLandChainToTarget(targetId) {
+      const p = getPlayer();
+      const visited = new Set([p.id]);
+      const queue = [p.id];
+      getPlayerVassals().forEach(v => { visited.add(v.id); queue.push(v.id); });
+      Object.values(state.countries).forEach(c => {
+        if (c.annexedInto === p.id) { visited.add(c.id); queue.push(c.id); }
+      });
+
+      while (queue.length > 0) {
+        const curId = queue.shift();
+        const cur = state.countries[curId];
+        if (!cur) continue;
+        const neigh = curId === p.id ? getUnifiedHomelandNeighbors() : (cur.neighbors || []);
+        if (neigh.includes(targetId)) return true;
+        neigh.forEach(nId => {
+          const nObj = state.countries[nId];
+          if (nObj && !visited.has(nId) && (nObj.owner === p.id || nObj.annexedInto === p.id)) {
+            visited.add(nId);
+            queue.push(nId);
+          }
+        });
+      }
+      return false;
+    }
+
+    function findStagingAllyForTarget(targetId) {
+      const allies = getActiveAllies();
+      for (const al of allies) {
+        if ((al.neighbors || []).includes(targetId)) return al;
+      }
+      const target = state.countries[targetId];
+      if (!target) return null;
+      let closest = null;
+      let bestDist = Infinity;
+      allies.forEach(al => {
+        const d = getGeoDistanceKm(al, target);
+        if (d < 1350 && d < bestDist) {
+          bestDist = d;
+          closest = al;
+        }
+      });
+      return closest;
+    }
+
+    function findBeachheadForTarget(targetId) {
+      const target = state.countries[targetId];
+      if (!target) return null;
+      const bases = [
+        ...getPlayerVassals(),
+        ...Object.values(state.countries).filter(c => c.annexedInto === state.playerId)
+      ];
+      for (const b of bases) {
+        if ((b.neighbors || []).includes(targetId)) return b;
+      }
+      let closest = null;
+      let bestDist = Infinity;
+      bases.forEach(b => {
+        const d = getGeoDistanceKm(b, target);
+        if (d < 1250 && d < bestDist) {
+          bestDist = d;
+          closest = b;
+        }
+      });
+      return closest;
+    }
+
+    function analyzeWarRoute(target) {
+      const p = getPlayer();
+      if (!state.allyStaging) state.allyStaging = {};
+      if (!state.frontProgress) state.frontProgress = {};
+      if (!state.allyReactions) state.allyReactions = {};
+
+      const distKm = getGeoDistanceKm(p, target);
+      const directAdj = getUnifiedHomelandNeighbors().includes(target.id) ||
+        getPlayerVassals().some(v => (v.neighbors || []).includes(target.id));
+      const landConnected = directAdj || hasLandChainToTarget(target.id);
+      const beachhead = findBeachheadForTarget(target.id);
+      const stagingAlly = findStagingAllyForTarget(target.id);
+      const progress = state.frontProgress[target.id] || 0;
+
+      if (directAdj) {
+        return {
+          type: "land-adjacent",
+          label: "حدود برية متصلة مباشرة",
+          guide: "المسار بري مباشر: هجومك شبه سهل وسريع، اختر قواتك وانطلق مباشرة.",
+          distKm,
+          steps: 1,
+          progress,
+          supplyMult: 1.0,
+          airCore: false,
+          stagingAlly: null,
+          beachhead: null
+        };
+      }
+
+      if (landConnected) {
+        const steps = clamp(Math.ceil(distKm / 1100), 2, 4);
+        const stepGain = Math.round(100 / steps);
+        return {
+          type: "land-distant",
+          label: `عمق بري بعيد (${distKm} كم • ${steps} مراحل تمهيد)`,
+          guide: `ماذا تفعل؟ هذه دولة برية بعيدة؛ ركّز على (الطيران والصواريخ) كأساس الهجوم، ونفّذ ${steps} هجمات/أدوار تمهيد لرفع تقدم الجبهة من ${progress}% إلى 100% قبل الضم الكامل.`,
+          distKm,
+          steps,
+          stepGain,
+          progress,
+          supplyMult: Number((1.22 + steps * 0.14).toFixed(2)),
+          airCore: true,
+          stagingAlly: null,
+          beachhead: null
+        };
+      }
+
+      if (beachhead) {
+        return {
+          type: "sea-beachhead",
+          label: `انطلاق من أرض/تابع مكتسب (${beachhead.name})`,
+          guide: `ماذا تفعل؟ لديك أرض/تابع قريب (${beachhead.name})؛ يمكنك تصنيع/تجنيد القوات هناك والهجوم منها مع إسناد جوي من وطنك وتوابعك وحلفائك.`,
+          distKm,
+          steps: 2,
+          stepGain: 55,
+          progress,
+          supplyMult: 1.32,
+          airCore: true,
+          stagingAlly: null,
+          beachhead
+        };
+      }
+
+      if (stagingAlly) {
+        const st = state.allyStaging[stagingAlly.id] || { infantry: 0, tanks: 0, air: 0, missiles: 0 };
+        const stagedPower = calcPowerFromUnits(st.infantry, st.tanks, st.air, st.missiles, 0, 1);
+        const ready = stagedPower >= 45;
+        return {
+          type: "sea-ally",
+          label: `عبور بحري عبر الحليف ${stagingAlly.name} (الحشد: ⚔️${stagedPower})`,
+          guide: ready
+            ? `الحشد البحري في ${stagingAlly.name} مكتمل (⚔️${stagedPower})؛ يمكنك الآن الهجوم من أرضها بإسناد جوي واختيار مساعدة الحليف أو عدم طلبها.`
+            : `ماذا تفعل؟ المسار يتطلب بحراً؛ اضغط زر (🚢 حشد دفعة بحرية في ${stagingAlly.name}) حبة حبة حتى يصل الحشد إلى ⚔️45 فأكثر، ثم ابدأ الهجوم من أرضها.`,
+          distKm,
+          steps: 2,
+          stepGain: 55,
+          progress,
+          stagedPower,
+          stagingReady: ready,
+          supplyMult: 1.42,
+          airCore: true,
+          stagingAlly,
+          beachhead: null
+        };
+      }
+
+      return {
+        type: "sea-amphibious",
+        label: `عبور بحري بعيد (${distKm} كم • يتطلب حليفاً أو إنزالاً صعباً)`,
+        guide: `ماذا تفعل؟ لا يوجد اتصال بري ولا حليف قريب؛ إما أن تحالف دولة قريبة لتحشد فيها بحرياً، أو تنفذ إنزالاً بحرياً صعباً بإسناد جوي كثيف للاستيلاء على أرض قريبة وتصنيع القوات فيها.`,
+        distKm,
+        steps: 3,
+        stepGain: 38,
+        progress,
+        supplyMult: 1.8,
+        airCore: true,
+        stagingAlly: null,
+        beachhead: null
+      };
+    }
+
+    function stageSeaBatchToAlly(allyId, targetId) {
+      const p = getPlayer();
+      const ally = state.countries[allyId];
+      if (!ally) return;
+      if (!state.allyStaging) state.allyStaging = {};
+      if (!state.allyReactions) state.allyReactions = {};
+
+      const cost = 2.6;
+      if (p.money < cost) {
+        addLog(`⚠️ تحتاج ${fmtMoney(cost)} لنقل دفعة حشد بحرية إلى ${ally.name}.`);
+        return;
+      }
+      if (p.infantry < 10 || p.tanks < 15) {
+        addLog(`⚠️ تحتاج على الأقل 10K مشاة و15 دبابة في وطنك لإرسال دفعة حشد بحرية.`);
+        return;
+      }
+      if (!spendAP(1)) return;
+
+      p.money = Number((p.money - cost).toFixed(2));
+      const sendInf = 10;
+      const sendTanks = 15;
+      const sendAir = Math.min(6, p.air);
+      p.infantry -= sendInf;
+      p.tanks -= sendTanks;
+      p.air -= sendAir;
+
+      const cur = state.allyStaging[allyId] || { infantry: 0, tanks: 0, air: 0, missiles: 0 };
+      cur.infantry += sendInf;
+      cur.tanks += sendTanks;
+      cur.air += sendAir;
+      state.allyStaging[allyId] = cur;
+
+      const target = state.countries[targetId];
+      const neighborNames = (ally.neighbors || [])
+        .map(nid => state.countries[nid])
+        .filter(Boolean)
+        .map(n => n.name);
+
+      const rel = state.relations[allyId] ?? 15;
+      const allyMsg = rel >= 10
+        ? `سمحت ${ally.flag} ${ally.name} بالحشد البحري في أراضيها تقديراً للتحالف، مع تحذير من حساسية ضرب جيرانها (${neighborNames.join("، ") || "الدول المجاورة"}).`
+        : `سمحت ${ally.flag} ${ally.name} بالحشد بحذر وأبدت قلقاً دبلوماسياً من توتر الجوار (${neighborNames.join("، ") || "الدول المجاورة"}).`;
+
+      state.allyReactions[allyId] = {
+        allyMsg,
+        neighborsWarning: neighborNames.length > 0
+          ? `ردة فعل الجيران (${neighborNames.join("، ")}): رفع الجاهزية الحدودية ومراقبة تحركات الحشد في ${ally.name}.`
+          : "ردة فعل الجوار: مراقبة بحرية وجوية للتحركات في المنطقة."
+      };
+
+      showBattleArc(p.id, allyId, "#38bdf8");
+      addLog(`🚢 وصلت دفعة حشد بحرية (${sendInf}K مشاة، ${sendTanks} دبابة، ${sendAir} طائرة) إلى ${ally.name}.`);
+      saveGame();
+      updateHUD();
+      renderSmartBadges();
+      renderCommandDrawer();
     }
 
     function renderCommandDrawer() {
@@ -2219,6 +2387,31 @@
         const isWar = player.atWarWith.includes(sel.id);
         const isAlly = player.alliedWith.includes(sel.id);
         const orgsText = (sel.orgs && sel.orgs.length > 0) ? sel.orgs.join(" • ") : "غير منضمة لتكتل رئيسي";
+        const route = analyzeWarRoute(sel);
+
+        const routeAlertHTML = `
+          <div class="vassal-terms-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:11.5px; color:#67e8f9;">🧭 مسار الحرب: ${route.label}</strong>
+              <span class="status-pill" style="background:rgba(234,179,8,0.16); color:var(--gold-light);">تقدم الجبهة: ${route.progress}%</span>
+            </div>
+            <div style="font-size:10.5px; color:#e2e8f0; line-height:1.45;">${route.guide}</div>
+            ${route.stagingAlly ? `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px;">
+                <span style="font-size:10px; color:#6ee7b7;">الحليف المضيف: ${route.stagingAlly.flag} ${route.stagingAlly.name}</span>
+                <button type="button" class="btn-cyan" style="padding:5px 9px; border-radius:7px; font-size:10.5px;" onclick="stageSeaBatchToAlly('${route.stagingAlly.id}', '${sel.id}')">
+                  🚢 حشد دفعة بحرية في ${route.stagingAlly.name} ($2.6B • 1⚡)
+                </button>
+              </div>
+              ${state.allyReactions && state.allyReactions[route.stagingAlly.id] ? `
+                <div style="font-size:10px; color:#fde68a; background:rgba(4,8,17,0.72); padding:6px 8px; border-radius:7px;">
+                  <div>📣 ${state.allyReactions[route.stagingAlly.id].allyMsg}</div>
+                  <div style="margin-top:3px; color:#fca5a5;">🌍 ${state.allyReactions[route.stagingAlly.id].neighborsWarning}</div>
+                </div>
+              ` : ""}
+            ` : ""}
+          </div>
+        `;
 
         const intelCardHTML = `
           <div class="info-box">
@@ -2296,7 +2489,7 @@
             `;
           }
 
-          body.innerHTML = theaterHTML + intelCardHTML + alliesPanelHTML + `
+          body.innerHTML = theaterHTML + routeAlertHTML + intelCardHTML + alliesPanelHTML + `
             <div class="actions-grid-2">
               <button type="button" class="op-btn btn-rose" onclick="openAttackModal('${sel.id}')">
                 <span>⚔️ هجوم شامل ومشترك</span>
@@ -2383,6 +2576,18 @@
       }
     }
 
+    function setAttackAlert(msg) {
+      const box = document.getElementById("atkAlertBanner");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.classList.remove("hidden");
+        box.textContent = msg;
+      }
+    }
+
     function evaluateAlliesForAttack(targetId) {
       const target = state.countries[targetId];
       const allies = getActiveAllies();
@@ -2403,16 +2608,25 @@
       const target = state.countries[targetId];
       if (!target || target.owner === player.id) return;
 
-      const origins = [player, ...getPlayerVassals()];
-      const homelandAdj = getUnifiedHomelandNeighbors().includes(target.id);
+      setAttackAlert("");
+      if (!state.allyStaging) state.allyStaging = {};
+      const route = analyzeWarRoute(target);
 
-      let defaultOrigin = player;
-      if (!homelandAdj) {
-        const adjVassal = getPlayerVassals().find(v => v.neighbors.includes(target.id));
-        if (adjVassal) defaultOrigin = adjVassal;
+      const origins = [player, ...getPlayerVassals()];
+      if (route.stagingAlly && !origins.some(o => o.id === route.stagingAlly.id)) {
+        origins.unshift(route.stagingAlly);
       }
 
-      const isAdj = defaultOrigin.id === player.id ? homelandAdj : defaultOrigin.neighbors.includes(target.id);
+      let defaultOrigin = player;
+      if (route.type === "sea-ally" && route.stagingAlly) {
+        defaultOrigin = route.stagingAlly;
+      } else if (route.type === "sea-beachhead" && route.beachhead) {
+        defaultOrigin = route.beachhead;
+      } else if (route.type === "land-adjacent") {
+        const adjVassal = getPlayerVassals().find(v => (v.neighbors || []).includes(target.id));
+        if (!getUnifiedHomelandNeighbors().includes(target.id) && adjVassal) defaultOrigin = adjVassal;
+      }
+
       const alliesPlan = evaluateAlliesForAttack(target.id);
       const otherVassals = getPlayerVassals().filter(v => v.id !== defaultOrigin.id && (v.infantry + v.tanks + v.air + v.missiles) > 0);
 
@@ -2420,7 +2634,8 @@
         targetId: target.id,
         originId: defaultOrigin.id,
         includeVassalForces: true,
-        isAdjacent: isAdj,
+        requestAllyHelp: true,
+        route,
         infantry: 0,
         tanks: 0,
         air: 0,
@@ -2428,18 +2643,24 @@
         alliesPlan
       };
 
+      document.getElementById("atkDistantGuideBox").innerHTML = `
+        <strong style="font-size:11px; color:#67e8f9;">📌 إرشاد المسار (${route.label}):</strong>
+        <div style="font-size:10.5px; color:#e2e8f0; line-height:1.45;">${route.guide}</div>
+      `;
+
       document.getElementById("atkModalTitle").textContent = `هجوم شامل على ${target.flag} ${target.fullName}`;
       const sel = document.getElementById("atkOriginSelect");
       sel.innerHTML = origins.map(o => {
-        const adjFlag = (o.id === player.id ? homelandAdj : o.neighbors.includes(target.id)) ? "(حدود مباشرة)" : "(إمداد بعيد)";
-        return `<option value="${o.id}" ${o.id === defaultOrigin.id ? "selected" : ""}>${o.flag} ${o.name} ${adjFlag} — ⚔️${calcCountryPower(o)}</option>`;
+        const isStaged = route.stagingAlly && o.id === route.stagingAlly.id;
+        const st = isStaged ? (state.allyStaging[o.id] || { infantry: 0, tanks: 0, air: 0, missiles: 0 }) : null;
+        const pwrShow = isStaged ? calcPowerFromUnits(st.infantry, st.tanks, st.air, st.missiles, 0, 1) : calcCountryPower(o);
+        return `<option value="${o.id}" ${o.id === defaultOrigin.id ? "selected" : ""}>${o.flag} ${o.name} ${isStaged ? "(حشد بحري)" : ""} — ⚔️${pwrShow}</option>`;
       }).join("");
 
       sel.onchange = () => {
         attackDraft.originId = sel.value;
-        const o = state.countries[sel.value];
-        attackDraft.isAdjacent = o.id === player.id ? getUnifiedHomelandNeighbors().includes(target.id) : o.neighbors.includes(target.id);
-        syncAtkSliders(0.6);
+        setAttackAlert("");
+        syncAtkSliders(0.65);
       };
 
       const vasBox = document.getElementById("atkVassalForcesBox");
@@ -2448,7 +2669,7 @@
         vasBox.innerHTML = `
           <label style="display:flex; align-items:center; gap:7px; font-size:11px; font-weight:800; color:#67e8f9; cursor:pointer;">
             <input id="includeVassalChk" type="checkbox" checked />
-            <span>🛡️ إشراك قواتك المتمركزة في الدول التابعة (${otherVassals.map(v => v.name).join("، ")}) إلى جانب هجومك وحلفائك</span>
+            <span>🛡️ إشراك قواتك المتمركزة في الدول التابعة (${otherVassals.map(v => v.name).join("، ")}) وإسنادها الجوي</span>
           </label>
         `;
         document.getElementById("includeVassalChk").onchange = e => {
@@ -2463,8 +2684,16 @@
       if (alliesPlan.length === 0) {
         alliesBox.innerHTML = `<div style="font-size:10.5px; color:#94a3b8;">لا يوجد حلفاء نشطون حالياً؛ يمكنك إبرام تحالف من تبويب الدبلوماسية.</div>`;
       } else {
+        const helpToggleHtml = route.stagingAlly ? `
+          <label style="display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; color:#6ee7b7; margin-bottom:4px; cursor:pointer;">
+            <input id="requestAllyHelpChk" type="checkbox" checked />
+            <span>🤝 طلب مساعدة الحليف (${route.stagingAlly.name}) في الهجوم مع إسنادك الجوي من وطنك</span>
+          </label>
+        ` : "";
+
         alliesBox.innerHTML = `
-          <strong style="font-size:11px; color:#6ee7b7;">🤝 مشاركة الحلفاء في هذا الهجوم:</strong>
+          <strong style="font-size:11px; color:#6ee7b7;">🤝 مشاركة الحلفاء والإسناد الجوي في هذا الهجوم:</strong>
+          ${helpToggleHtml}
           ${alliesPlan.map(a => a.accepted ? `
             <div class="ally-contrib-row">
               <div style="font-weight:800; color:#a7f3d0;">✅ وافق ${a.flag} ${a.name} على الهجوم معك (⚔️+${a.power})</div>
@@ -2476,16 +2705,47 @@
             </div>
           `).join("")}
         `;
+
+        const chk = document.getElementById("requestAllyHelpChk");
+        if (chk) {
+          chk.onchange = e => {
+            attackDraft.requestAllyHelp = e.target.checked;
+            updateAtkPreview();
+          };
+        }
       }
 
-      syncAtkSliders(0.6);
+      syncAtkSliders(0.65);
       document.getElementById("attackModal").classList.remove("hidden");
     }
 
-    function syncAtkSliders(ratio = 0.6) {
+    function getAvailableOriginPool(originId) {
+      const player = getPlayer();
+      const orig = state.countries[originId];
+      if (!orig) return { infantry: 0, tanks: 0, air: 0, missiles: 0, isStagedAlly: false };
+      const isStagedAlly = originId !== player.id && player.alliedWith.includes(originId);
+      if (isStagedAlly) {
+        const st = (state.allyStaging && state.allyStaging[originId]) || { infantry: 0, tanks: 0, air: 0, missiles: 0 };
+        return {
+          infantry: st.infantry || 0,
+          tanks: st.tanks || 0,
+          air: Math.max(st.air || 0, Math.min(25, player.air)),
+          missiles: Math.max(st.missiles || 0, Math.min(20, player.missiles)),
+          isStagedAlly: true
+        };
+      }
+      return {
+        infantry: orig.infantry || 0,
+        tanks: orig.tanks || 0,
+        air: orig.air || 0,
+        missiles: orig.missiles || 0,
+        isStagedAlly: false
+      };
+    }
+
+    function syncAtkSliders(ratio = 0.65) {
       if (!attackDraft) return;
-      const orig = state.countries[attackDraft.originId];
-      if (!orig) return;
+      const pool = getAvailableOriginPool(attackDraft.originId);
 
       const pairs = [
         ["infantry", "atkInfSlider"],
@@ -2495,11 +2755,11 @@
       ];
       pairs.forEach(([k, id]) => {
         const sl = document.getElementById(id);
-        const maxVal = orig[k] || 0;
+        const maxVal = pool[k] || 0;
         sl.max = String(maxVal);
-        const val = Math.round(maxVal * ratio);
-        sl.value = String(val);
-        attackDraft[k] = val;
+        const val = maxVal > 0 ? Math.max(1, Math.round(maxVal * ratio)) : 0;
+        sl.value = String(Math.min(maxVal, val));
+        attackDraft[k] = Number(sl.value);
       });
       updateAtkPreview();
     }
@@ -2515,8 +2775,12 @@
       document.getElementById("atkMisVal").textContent = `${attackDraft.missiles}`;
 
       const docMult = state.policies.militaryDoctrine === "offense" ? 1.15 : 1.0;
-      const myPow = calcPowerFromUnits(attackDraft.infantry, attackDraft.tanks, attackDraft.air, attackDraft.missiles, 0, docMult * (state.techBonus || 1));
-      const alliesPow = (attackDraft.alliesPlan || []).filter(a => a.accepted).reduce((acc, a) => acc + a.power, 0);
+      const airBonus = (attackDraft.route && attackDraft.route.airCore) ? (1 + attackDraft.air * 0.008) : 1.0;
+      const myPow = calcPowerFromUnits(attackDraft.infantry, attackDraft.tanks, attackDraft.air, attackDraft.missiles, 0, docMult * (state.techBonus || 1) * airBonus);
+
+      const alliesPow = (attackDraft.requestAllyHelp === false)
+        ? 0
+        : (attackDraft.alliesPlan || []).filter(a => a.accepted).reduce((acc, a) => acc + a.power, 0);
 
       let vassalPow = 0;
       if (attackDraft.includeVassalForces) {
@@ -2528,7 +2792,7 @@
       const atkPow = Math.round(myPow + alliesPow + vassalPow);
       const defPow = Math.round(calcCountryPower(target) + target.fort * 18);
       const winPct = atkPow === 0 ? 0 : clamp(Math.round((atkPow / (atkPow + defPow)) * 100), 5, 97);
-      const mult = attackDraft.isAdjacent ? 1.0 : 1.35;
+      const mult = attackDraft.route ? attackDraft.route.supplyMult : 1.0;
       const cost = Number(Math.max(1.2, (((attackDraft.infantry * 0.035) + (attackDraft.tanks * 0.012) + (attackDraft.air * 0.055) + (attackDraft.missiles * 0.045)) * mult)).toFixed(2));
 
       document.getElementById("atkPowerPreview").textContent = `⚔️ ${atkPow}`;
@@ -2544,20 +2808,46 @@
       const def = state.countries[attackDraft.targetId];
       if (!orig || !def) return;
 
+      setAttackAlert("");
       const total = attackDraft.infantry + attackDraft.tanks + attackDraft.air + attackDraft.missiles;
       if (total <= 0) {
-        addLog("⚠️ حدد قوات للهجوم أولاً.");
+        const msg = "⚠️ لم يتم الهجوم: اختر عدداً من القوات على المؤشرات أولاً ثم أعد الضغط على زر الإطلاق.";
+        setAttackAlert(msg);
+        addLog(msg);
         return;
       }
 
-      const mult = attackDraft.isAdjacent ? 1.0 : 1.35;
-      const cost = Number(Math.max(1.2, (((attackDraft.infantry * 0.035) + (attackDraft.tanks * 0.012) + (attackDraft.air * 0.055) + (attackDraft.missiles * 0.045)) * mult)).toFixed(2));
+      const route = analyzeWarRoute(def);
+      if (route.type === "sea-ally" && route.stagingAlly && !route.stagingReady) {
+        const msg = `⚠️ الحشد البحري في ${route.stagingAlly.name} غير مكتمل (⚔️${route.stagedPower || 0}/45). أغلق النافذة واضغط (🚢 حشد دفعة بحرية في ${route.stagingAlly.name}) حبة حبة حتى يكتمل الحشد.`;
+        setAttackAlert(msg);
+        addLog(msg);
+        return;
+      }
+
+      if (route.type === "land-distant" && attackDraft.air < 4 && attackDraft.missiles < 3) {
+        const msg = "⚠️ تنبيه لدولة برية بعيدة: القوات الجوية والصاروخية أساس الهجوم البري البعيد؛ ارفع مؤشر الطيران أو الصواريخ لضمان اختراق الجبهة.";
+        setAttackAlert(msg);
+        addLog(msg);
+        return;
+      }
+
+      if (state.ap < 1) {
+        const msg = `⚠️ لم يتم الهجوم: نقاط القيادة غير كافية (${state.ap}/${state.maxAp} ⚡). اضغط (⏭️ إنهاء الدور) لتجديد النقاط.`;
+        setAttackAlert(msg);
+        addLog(msg);
+        return;
+      }
+
+      const cost = Number(Math.max(1.2, (((attackDraft.infantry * 0.035) + (attackDraft.tanks * 0.012) + (attackDraft.air * 0.055) + (attackDraft.missiles * 0.045)) * route.supplyMult)).toFixed(2));
       if (player.money < cost) {
-        addLog(`⚠️ الميزانية لا تكفي للإمداد (${fmtMoney(cost)}).`);
+        const msg = `⚠️ لم يتم الهجوم: الميزانية (${fmtMoney(player.money)}) لا تكفي للإمداد اللوجستي (${fmtMoney(cost)}).`;
+        setAttackAlert(msg);
+        addLog(msg);
         return;
       }
-      if (!spendAP(1)) return;
 
+      spendAP(1);
       player.money = Number((player.money - cost).toFixed(2));
       state.centralBank.inflation = clamp(Number((state.centralBank.inflation + 0.2).toFixed(1)), 0.8, 25);
       document.getElementById("attackModal").classList.add("hidden");
@@ -2567,10 +2857,23 @@
       const sentAir = attackDraft.air;
       const sentMis = attackDraft.missiles;
 
-      orig.infantry -= sentInf;
-      orig.tanks -= sentTanks;
-      orig.air -= sentAir;
-      orig.missiles -= sentMis;
+      const pool = getAvailableOriginPool(orig.id);
+      if (pool.isStagedAlly && state.allyStaging && state.allyStaging[orig.id]) {
+        const st = state.allyStaging[orig.id];
+        st.infantry = Math.max(0, st.infantry - sentInf);
+        st.tanks = Math.max(0, st.tanks - sentTanks);
+        const usedStagedAir = Math.min(st.air || 0, sentAir);
+        st.air = Math.max(0, (st.air || 0) - usedStagedAir);
+        player.air = Math.max(0, player.air - Math.max(0, sentAir - usedStagedAir));
+        const usedStagedMis = Math.min(st.missiles || 0, sentMis);
+        st.missiles = Math.max(0, (st.missiles || 0) - usedStagedMis);
+        player.missiles = Math.max(0, player.missiles - Math.max(0, sentMis - usedStagedMis));
+      } else {
+        orig.infantry = Math.max(0, orig.infantry - sentInf);
+        orig.tanks = Math.max(0, orig.tanks - sentTanks);
+        orig.air = Math.max(0, orig.air - sentAir);
+        orig.missiles = Math.max(0, orig.missiles - sentMis);
+      }
 
       if (!player.atWarWith.includes(def.id)) player.atWarWith.push(def.id);
       if (!def.atWarWith.includes(player.id)) def.atWarWith.push(player.id);
@@ -2578,6 +2881,9 @@
       state.relations[def.id] = -100;
 
       showBattleArc(orig.id, def.id, "#fb7185");
+      if (orig.id !== player.id) {
+        showBattleArc(player.id, def.id, "#38bdf8");
+      }
 
       let vassalPow = 0;
       const vassalLines = [];
@@ -2597,7 +2903,9 @@
         });
       }
 
-      const acceptedAllies = (attackDraft.alliesPlan || []).filter(a => a.accepted);
+      const acceptedAllies = (attackDraft.requestAllyHelp === false)
+        ? []
+        : (attackDraft.alliesPlan || []).filter(a => a.accepted);
       let alliesPow = 0;
       const allyLines = [];
       acceptedAllies.forEach(a => {
@@ -2614,24 +2922,31 @@
       });
 
       const docMult = state.policies.militaryDoctrine === "offense" ? 1.15 : 1.0;
-      const myPow = calcPowerFromUnits(sentInf, sentTanks, sentAir, sentMis, 0, docMult * (state.techBonus || 1));
+      const airBonus = route.airCore ? (1 + sentAir * 0.008) : 1.0;
+      const myPow = calcPowerFromUnits(sentInf, sentTanks, sentAir, sentMis, 0, docMult * (state.techBonus || 1) * airBonus);
       const atkScore = (myPow + alliesPow + vassalPow) * (0.9 + Math.random() * 0.24);
       const defScore = (calcCountryPower(def) + def.fort * 18) * (0.9 + Math.random() * 0.22);
-      const victory = atkScore >= defScore;
+      const roundWon = atkScore >= defScore;
 
-      const ourKilledK = Math.max(1, Math.round(sentInf * (victory ? 0.1 : 0.22)));
+      const ourKilledK = Math.max(1, Math.round(sentInf * (roundWon ? 0.1 : 0.22)));
       const ourWoundedK = Math.max(2, Math.round(ourKilledK * 2.3));
-      const ourLostTanks = Math.round(sentTanks * (victory ? 0.12 : 0.26));
-      const ourLostAir = Math.round(sentAir * (victory ? 0.08 : 0.2));
+      const ourLostTanks = Math.round(sentTanks * (roundWon ? 0.12 : 0.26));
+      const ourLostAir = Math.round(sentAir * (roundWon ? 0.08 : 0.2));
 
-      const enemyKilledK = Math.max(2, Math.round(def.infantry * (victory ? 0.42 : 0.16)));
+      const enemyKilledK = Math.max(2, Math.round(def.infantry * (roundWon ? 0.36 : 0.14)));
       const enemyWoundedK = Math.max(4, Math.round(enemyKilledK * 2.1));
-      const enemyLostTanks = Math.round(def.tanks * (victory ? 0.45 : 0.18));
-      const enemyLostAir = Math.round(def.air * (victory ? 0.35 : 0.14));
+      const enemyLostTanks = Math.round(def.tanks * (roundWon ? 0.38 : 0.16));
+      const enemyLostAir = Math.round(def.air * (roundWon ? 0.3 : 0.12));
+
+      const gainProg = roundWon ? (route.stepGain || 100) : Math.round((route.stepGain || 40) * 0.4);
+      state.frontProgress[def.id] = clamp((state.frontProgress[def.id] || 0) + gainProg, 0, 100);
+      const fullDecisive = roundWon && state.frontProgress[def.id] >= 100;
 
       const reportData = {
-        title: victory ? `🏆 انتصار عسكري في الحملة على ${def.name}` : `⚠️ تعثر الهجوم على ${def.name}`,
-        victory,
+        title: fullDecisive
+          ? `🏆 حسم عسكري كامل في الحملة على ${def.name}`
+          : (roundWon ? `⚔️ تقدم ميداني (${state.frontProgress[def.id]}%) في الحملة على ${def.name}` : `⚠️ تعثر الهجوم (${state.frontProgress[def.id]}%) على ${def.name}`),
+        victory: fullDecisive,
         enemyName: def.name,
         ourKilledK, ourWoundedK, ourLostTanks, ourLostAir,
         enemyKilledK, enemyWoundedK, enemyLostTanks, enemyLostAir,
@@ -2639,7 +2954,7 @@
         vassalLines
       };
 
-      if (victory) {
+      if (fullDecisive) {
         const survivors = {
           infantry: Math.max(5, sentInf - ourKilledK),
           tanks: Math.max(10, sentTanks - ourLostTanks),
@@ -2651,18 +2966,20 @@
         def.air = Math.max(2, Math.round(def.air * 0.4));
         def.missiles = Math.max(1, Math.round(def.missiles * 0.4));
         def.fort = Math.max(1, def.fort - 1);
+        state.frontProgress[def.id] = 0;
 
         pendingConquestAfterReport = { targetId: def.id, survivors };
-        addLog(`🏆 انتصرت قواتك وحلفاؤك في الحملة على ${def.flag} ${def.name}! راجع تقرير الخسائر ثم حدد قرار السيادة.`);
+        addLog(`🏆 اكتمل التمهيد والهجوم على ${def.flag} ${def.name}! راجع تقرير الخسائر ثم حدد قرار السيادة.`);
       } else {
         orig.infantry += Math.max(0, sentInf - ourKilledK - Math.round(ourWoundedK * 0.3));
         orig.tanks += Math.max(0, sentTanks - ourLostTanks);
         orig.air += Math.max(0, sentAir - ourLostAir);
         orig.missiles += Math.max(0, sentMis);
-        def.infantry = Math.max(5, def.infantry - Math.round(enemyKilledK * 0.6));
-        def.tanks = Math.max(5, def.tanks - Math.round(enemyLostTanks * 0.6));
+        def.infantry = Math.max(5, def.infantry - Math.round(enemyKilledK * 0.65));
+        def.tanks = Math.max(5, def.tanks - Math.round(enemyLostTanks * 0.65));
+        def.fort = Math.max(0, def.fort - (roundWon ? 1 : 0));
         pendingConquestAfterReport = null;
-        addLog(`⚠️ تعثر الهجوم على ${def.flag} ${def.name}. استعرض تقرير الوفيات والجرحى والخسائر.`);
+        addLog(`⚔️ بلغ تقدم الجبهة ضد ${def.flag} ${def.name} الآن ${state.frontProgress[def.id]}%. نفّذ هجوماً آخر أو أنهِ الدور لاستكمال التمهيد.`);
       }
 
       attackDraft = null;
@@ -2797,9 +3114,8 @@
     function applyConquestPreset(kind) {
       if (!conquestDraft) return;
       const p = conquestDraft.pool;
-      if (kind === "stayAll") {
-        conquestDraft.stay = { ...p };
-      } else if (kind === "half") {
+      if (kind === "stayAll") conquestDraft.stay = { ...p };
+      else if (kind === "half") {
         conquestDraft.stay = {
           infantry: Math.round(p.infantry * 0.5),
           tanks: Math.round(p.tanks * 0.5),
@@ -2816,30 +3132,34 @@
       if (!conquestDraft) return;
       const player = getPlayer();
       const target = state.countries[conquestDraft.targetId];
-      const pool = conquestDraft.pool;
+      const p = conquestDraft.pool;
+      if (!target) return;
+
+      player.infantry += p.infantry;
+      player.tanks += p.tanks;
+      player.air += p.air;
+      player.missiles += p.missiles;
+      player.money = Number((player.money + target.money * 0.4).toFixed(2));
+      player.income = Number((player.income + target.income * 0.65).toFixed(2));
+      player.oil = Number((player.oil + target.oil * 0.65).toFixed(1));
+      player.stability = clamp(player.stability + 2, 20, 99);
 
       target.owner = player.id;
       target.annexedInto = player.id;
       target.vassalTerms = null;
-
-      player.infantry += pool.infantry + Math.round(target.infantry * 0.4);
-      player.tanks += pool.tanks + Math.round(target.tanks * 0.4);
-      player.air += pool.air + Math.round(target.air * 0.4);
-      player.missiles += pool.missiles + Math.round(target.missiles * 0.4);
-
-      player.income = Number((player.income + target.income * 0.85).toFixed(2));
-      player.oil = Number((player.oil + target.oil).toFixed(1));
-      player.money = Number((player.money + target.money * 0.5).toFixed(2));
-      player.stability = clamp(player.stability + 2, 0, 100);
-
+      target.infantry = 0;
+      target.tanks = 0;
+      target.air = 0;
+      target.missiles = 0;
+      target.atWarWith = [];
       player.atWarWith = player.atWarWith.filter(id => id !== target.id);
+
       state.selectedId = player.id;
       activeTab = "admin";
-
-      document.getElementById("conquestModal").classList.add("hidden");
       conquestDraft = null;
+      document.getElementById("conquestModal").classList.add("hidden");
 
-      addLog(`🏛️ تم الضم الكامل لـ ${target.fullName} وتوحيد القوات في جيش وطني واحد تحت قيادة ${player.name}.`);
+      addLog(`🏛️ تم ضم ${target.fullName} بالكامل وتوحيد الجيش في كيان ${player.name} الموحد!`);
       saveGame();
       updateHUD();
       renderWorldPolygons();
@@ -2847,55 +3167,118 @@
       renderCommandDrawer();
     }
 
-    function confirmVassalization() {
+    function confirmVassalage() {
       if (!conquestDraft) return;
       const player = getPlayer();
       const target = state.countries[conquestDraft.targetId];
-      const pool = conquestDraft.pool;
-      const stay = conquestDraft.stay;
+      const p = conquestDraft.pool;
+      const s = conquestDraft.stay;
+      const t = conquestDraft.terms;
+      if (!target) return;
 
-      const terms = conquestDraft.terms;
-      const seized = Number(((target.money * terms.seizePct) / 100).toFixed(2));
-      target.money = Number(Math.max(1.0, target.money - seized).toFixed(2));
-      player.money = Number((player.money + seized).toFixed(2));
+      const retInf = Math.max(0, p.infantry - s.infantry);
+      const retTanks = Math.max(0, p.tanks - s.tanks);
+      const retAir = Math.max(0, p.air - s.air);
+      const retMis = Math.max(0, p.missiles - s.missiles);
+
+      player.infantry += retInf;
+      player.tanks += retTanks;
+      player.air += retAir;
+      player.missiles += retMis;
+
+      const seizedMoney = Number(((target.money * t.seizePct) / 100).toFixed(2));
+      target.money = Number(Math.max(2.0, target.money - seizedMoney).toFixed(2));
+      player.money = Number((player.money + seizedMoney).toFixed(2));
 
       target.owner = player.id;
       target.annexedInto = null;
-      target.vassalTerms = { oilPct: terms.oilPct, tradePct: terms.tradePct };
-      target.peopleApproval = clamp(Math.round(58 - (terms.oilPct * 0.2) - (terms.tradePct * 0.14) - (terms.seizePct * 0.1)), 15, 80);
+      target.vassalTerms = { oilPct: t.oilPct, tradePct: t.tradePct, seizePct: t.seizePct };
+      target.peopleApproval = clamp(Math.round(58 - (t.oilPct * 0.2) - (t.tradePct * 0.14) - (t.seizePct * 0.1)), 15, 80);
 
-      target.infantry = stay.infantry;
-      target.tanks = stay.tanks;
-      target.air = stay.air;
-      target.missiles = stay.missiles;
-
-      player.infantry += (pool.infantry - stay.infantry);
-      player.tanks += (pool.tanks - stay.tanks);
-      player.air += (pool.air - stay.air);
-      player.missiles += (pool.missiles - stay.missiles);
-
-      player.atWarWith = player.atWarWith.filter(id => id !== target.id);
+      target.infantry = s.infantry;
+      target.tanks = s.tanks;
+      target.air = s.air;
+      target.missiles = s.missiles;
       target.atWarWith = [];
-      state.relations[target.id] = 55;
+      player.atWarWith = player.atWarWith.filter(id => id !== target.id);
+
       state.selectedId = target.id;
       activeTab = "admin";
-
-      document.getElementById("conquestModal").classList.add("hidden");
       conquestDraft = null;
+      document.getElementById("conquestModal").classList.add("hidden");
 
-      addLog(`🛡️ أصبحت ${target.flag} ${target.name} دولة تابعة (نفط ${terms.oilPct}% • تجارة ${terms.tradePct}% • ود الشعب ${target.peopleApproval}%).`);
+      addLog(`🛡️ أصبحت ${target.fullName} دولة تابعة لـ ${player.name} (نفط ${t.oilPct}% • تجارة ${t.tradePct}% • اقتطاع ${fmtMoney(seizedMoney)}).`);
       saveGame();
       updateHUD();
       renderWorldPolygons();
       renderSmartBadges();
+      renderCommandDrawer();
+    }
+
+    function updateLiveVassalTerms(vassalId, field, rawVal) {
+      const v = state.countries[vassalId];
+      if (!v) return;
+      if (!v.vassalTerms) v.vassalTerms = { oilPct: 65, tradePct: 50, seizePct: 25 };
+      const val = clamp(Number(rawVal) || 1, 1, 100);
+      v.vassalTerms[field] = val;
+      if (field === "oilPct") {
+        v.peopleApproval = clamp((v.peopleApproval ?? 50) - 1, 5, 99);
+        const lbl = document.getElementById("liveVasOilVal");
+        if (lbl) lbl.textContent = `${val}%`;
+      } else if (field === "tradePct") {
+        v.peopleApproval = clamp((v.peopleApproval ?? 50) - 1, 5, 99);
+        const lbl = document.getElementById("liveVasTradeVal");
+        if (lbl) lbl.textContent = `${val}%`;
+      }
+      saveGame();
+      updateHUD();
+    }
+
+    function vassalPeopleAction(vassalId, mode) {
+      const p = getPlayer();
+      const v = state.countries[vassalId];
+      if (!v || v.owner !== p.id) return;
+      if (!v.vassalTerms) v.vassalTerms = { oilPct: 65, tradePct: 50, seizePct: 25 };
+
+      if (mode === "invest") {
+        if (p.money < 2.5) {
+          addLog("⚠️ تحتاج $2.5B للاستثمار التنموي في التابعة.");
+          return;
+        }
+        if (!spendAP(1)) return;
+        p.money = Number((p.money - 2.5).toFixed(2));
+        v.money = Number((v.money + 2.0).toFixed(2));
+        v.peopleApproval = clamp((v.peopleApproval ?? 45) + 18, 5, 99);
+        addLog(`🏗️ نفّذت استثماراً تنموياً في ${v.name} فارتفع ودّ الشعب إلى ${v.peopleApproval}%.`);
+      } else if (mode === "autonomy") {
+        if (!spendAP(1)) return;
+        v.peopleApproval = clamp((v.peopleApproval ?? 45) + 22, 5, 99);
+        v.vassalTerms.oilPct = clamp(v.vassalTerms.oilPct - 8, 1, 100);
+        addLog(`🕊️ منحت ${v.name} حكماً ذاتياً مشروطاً فارتفع ودّ الشعب إلى ${v.peopleApproval}%.`);
+      } else if (mode === "easeTerms") {
+        if (!spendAP(1)) return;
+        v.vassalTerms.oilPct = clamp(v.vassalTerms.oilPct - 15, 1, 100);
+        v.vassalTerms.tradePct = clamp(v.vassalTerms.tradePct - 15, 1, 100);
+        v.peopleApproval = clamp((v.peopleApproval ?? 45) + 14, 5, 99);
+        addLog(`📉 خفّفت نسب الاقتطاع على ${v.name} (${v.vassalTerms.oilPct}% نفط • ${v.vassalTerms.tradePct}% تجارة).`);
+      } else if (mode === "crackdown") {
+        if (!spendAP(1)) return;
+        v.peopleApproval = clamp((v.peopleApproval ?? 45) - 12, 5, 99);
+        v.infantry = Math.max(4, v.infantry - 4);
+        addLog(`⛓️ فرضت قبضة أمنية في ${v.name}؛ تراجع ودّ الشعب إلى ${v.peopleApproval}%.`);
+      }
+
+      saveGame();
+      updateHUD();
       renderCommandDrawer();
     }
 
     function annexVassalNow(vassalId) {
+      const p = getPlayer();
       const v = state.countries[vassalId];
-      if (!v || v.owner !== state.playerId || v.annexedInto) return;
-      if (!spendAP(1)) return;
-      openConquestModal(vassalId, {
+      if (!v || v.owner !== p.id) return;
+
+      openConquestModal(v.id, {
         infantry: v.infantry,
         tanks: v.tanks,
         air: v.air,
@@ -2903,77 +3286,72 @@
       }, "conquer");
     }
 
-    function vassalPeopleAction(vassalId, kind) {
-      const p = getPlayer();
-      const v = state.countries[vassalId];
-      if (!v || v.owner !== p.id) return;
-      if (!v.vassalTerms) v.vassalTerms = { oilPct: 65, tradePct: 50 };
-      if (typeof v.peopleApproval !== "number") v.peopleApproval = 45;
+    function summonAllyToWar(allyId, targetId) {
+      const ally = state.countries[allyId];
+      const target = state.countries[targetId];
+      if (!ally || !target) return;
+      if (!spendAP(1)) return;
 
-      if (kind === "invest") {
-        if (p.money < 2.5) { addLog("⚠️ تحتاج $2.50B للاستثمار التنموي."); return; }
-        if (!spendAP(1)) return;
-        p.money = Number((p.money - 2.5).toFixed(2));
-        v.peopleApproval = clamp(v.peopleApproval + 18, 0, 100);
-        v.income = Number((v.income + 0.6).toFixed(2));
-        addLog(`🏗️ استثمرت في تنمية ${v.flag} ${v.name}؛ ارتفع ودّ الشعب إلى ${v.peopleApproval}%.`);
-      } else if (kind === "autonomy") {
-        if (!spendAP(1)) return;
-        v.peopleApproval = clamp(v.peopleApproval + 22, 0, 100);
-        addLog(`🕊️ منحت ${v.flag} ${v.name} حكماً ذاتياً مشروطاً؛ ودّ الشعب الآن ${v.peopleApproval}%.`);
-      } else if (kind === "easeTerms") {
-        if (!spendAP(1)) return;
-        v.vassalTerms.oilPct = clamp(v.vassalTerms.oilPct - 15, 1, 100);
-        v.vassalTerms.tradePct = clamp(v.vassalTerms.tradePct - 15, 1, 100);
-        v.peopleApproval = clamp(v.peopleApproval + 14, 0, 100);
-        addLog(`📉 خفّضت نسب الاقتطاع من ${v.flag} ${v.name} إلى نفط ${v.vassalTerms.oilPct}% وتجارة ${v.vassalTerms.tradePct}%.`);
-      } else if (kind === "crackdown") {
-        if (!spendAP(1)) return;
-        v.peopleApproval = clamp(v.peopleApproval - 12, 0, 100);
-        addLog(`⛓️ فرضت قبضة أمنية في ${v.flag} ${v.name} (ودّ الشعب ${v.peopleApproval}%).`);
-      }
+      if (!ally.atWarWith.includes(target.id)) ally.atWarWith.push(target.id);
+      if (!target.atWarWith.includes(ally.id)) target.atWarWith.push(ally.id);
+      ally.infantry = Math.max(5, ally.infantry - 5);
+      ally.tanks = Math.max(10, ally.tanks - 10);
+      target.infantry = Math.max(5, target.infantry - 6);
+      target.tanks = Math.max(5, target.tanks - 8);
 
+      showBattleArc(ally.id, target.id, "#10b981");
+      addLog(`📣 استجاب الحليف ${ally.flag} ${ally.name} لندائك ودخل الحرب ضد ${target.name}!`);
       saveGame();
       updateHUD();
+      renderSmartBadges();
       renderCommandDrawer();
     }
 
-    function updateLiveVassalTerms(vassalId, field, rawVal) {
-      const v = state.countries[vassalId];
-      if (!v) return;
-      if (!v.vassalTerms) v.vassalTerms = { oilPct: 65, tradePct: 50 };
-      v.vassalTerms[field] = clamp(Number(rawVal) || 1, 1, 100);
-      v.peopleApproval = clamp((v.peopleApproval ?? 45) - 1, 5, 100);
-      if (field === "oilPct") {
-        const el = document.getElementById("liveVasOilVal");
-        if (el) el.textContent = `${v.vassalTerms.oilPct}%`;
-      } else if (field === "tradePct") {
-        const el = document.getElementById("liveVasTradeVal");
-        if (el) el.textContent = `${v.vassalTerms.tradePct}%`;
-      }
+    function summonAllAlliesToWar(targetId) {
+      const target = state.countries[targetId];
+      const summonable = getActiveAllies().filter(al => !al.atWarWith.includes(targetId));
+      if (!target || summonable.length === 0) return;
+      if (!spendAP(1)) return;
+
+      summonable.forEach(ally => {
+        ally.atWarWith.push(target.id);
+        if (!target.atWarWith.includes(ally.id)) target.atWarWith.push(ally.id);
+        ally.infantry = Math.max(5, ally.infantry - 4);
+        ally.tanks = Math.max(10, ally.tanks - 8);
+        target.infantry = Math.max(5, target.infantry - 4);
+        showBattleArc(ally.id, target.id, "#10b981");
+      });
+
+      addLog(`🌐 انضم ${summonable.length} من حلفائك إلى الحرب المشتركة ضد ${target.name}!`);
       saveGame();
       updateHUD();
+      renderSmartBadges();
+      renderCommandDrawer();
     }
 
-    function concludeWarWithReport(enemyId) {
-      const p = getPlayer();
-      const enemy = state.countries[enemyId];
-      if (!enemy) return;
+    function concludeWarWithReport(targetId) {
+      const player = getPlayer();
+      const target = state.countries[targetId];
+      if (!target) return;
 
-      p.atWarWith = p.atWarWith.filter(id => id !== enemyId);
-      enemy.atWarWith = enemy.atWarWith.filter(id => id !== p.id);
-      enemy.blockaded = false;
-      state.relations[enemyId] = Math.max(-35, (state.relations[enemyId] ?? -100) + 45);
+      player.atWarWith = player.atWarWith.filter(id => id !== target.id);
+      target.atWarWith = target.atWarWith.filter(id => id !== player.id);
+      getActiveAllies().forEach(al => {
+        al.atWarWith = al.atWarWith.filter(id => id !== target.id);
+      });
+      if (state.frontProgress) state.frontProgress[target.id] = 0;
 
-      const ourKilledK = Math.max(2, Math.round(p.infantry * 0.05));
+      const ourKilledK = Math.max(2, Math.round(player.infantry * 0.05));
       const ourWoundedK = Math.max(5, Math.round(ourKilledK * 2.2));
-      const enemyKilledK = Math.max(2, Math.round(enemy.infantry * 0.07));
-      const enemyWoundedK = Math.max(5, Math.round(enemyKilledK * 2.1));
+      const ourLostTanks = Math.max(2, Math.round(player.tanks * 0.05));
+      const ourLostAir = Math.max(1, Math.round(player.air * 0.04));
 
-      p.infantry = Math.max(10, p.infantry - ourKilledK);
-      enemy.infantry = Math.max(10, enemy.infantry - enemyKilledK);
+      const enemyKilledK = Math.max(3, Math.round(target.infantry * 0.08));
+      const enemyWoundedK = Math.max(6, Math.round(enemyKilledK * 2.0));
+      const enemyLostTanks = Math.max(3, Math.round(target.tanks * 0.08));
+      const enemyLostAir = Math.max(1, Math.round(target.air * 0.06));
 
-      addLog(`🕊️ تم إنهاء الحرب مع ${enemy.flag} ${enemy.name} وإصدار تقرير الوفيات والجرحى.`);
+      addLog(`🕊️ تم إنهاء الحرب مع ${target.flag} ${target.name} وإصدار تقرير الوفيات والجرحى.`);
       saveGame();
       updateHUD();
       renderWorldPolygons();
@@ -2982,104 +3360,291 @@
 
       pendingConquestAfterReport = null;
       openCasualtyReportModal({
-        title: `📜 تقرير نهاية الحرب مع ${enemy.flag} ${enemy.name}`,
-        victory: true,
-        enemyName: enemy.name,
-        ourKilledK,
-        ourWoundedK,
-        ourLostTanks: Math.max(2, Math.round(p.tanks * 0.03)),
-        ourLostAir: Math.max(1, Math.round(p.air * 0.02)),
-        enemyKilledK,
-        enemyWoundedK,
-        enemyLostTanks: Math.max(2, Math.round(enemy.tanks * 0.04)),
-        enemyLostAir: Math.max(1, Math.round(enemy.air * 0.03)),
+        title: `🕊️ تقرير نهاية الحرب مع ${target.flag} ${target.name}`,
+        victory: false,
+        enemyName: target.name,
+        ourKilledK, ourWoundedK, ourLostTanks, ourLostAir,
+        enemyKilledK, enemyWoundedK, enemyLostTanks, enemyLostAir,
         allyLines: [],
         vassalLines: []
       });
     }
 
-    function summonAllyToWar(allyId, enemyId) {
-      const ally = state.countries[allyId];
-      const enemy = state.countries[enemyId];
-      if (!ally || !enemy) return;
+    function upgradeTerritory(cid, kind, cost) {
+      const player = getPlayer();
+      const c = state.countries[cid];
+      if (!c) return;
+      const isVassal = c.owner === player.id && c.id !== player.id;
+      const payer = isVassal ? c : player;
+
+      if (payer.money < cost) {
+        addLog(`⚠️ ميزانية ${payer.name} (${fmtMoney(payer.money)}) غير كافية لتكلفة التطوير (${fmtMoney(cost)}).`);
+        return;
+      }
       if (!spendAP(1)) return;
 
-      if (!ally.atWarWith.includes(enemyId)) ally.atWarWith.push(enemyId);
-      if (!enemy.atWarWith.includes(allyId)) enemy.atWarWith.push(allyId);
-      enemy.infantry = Math.max(5, enemy.infantry - Math.round(ally.infantry * 0.08));
-      enemy.tanks = Math.max(10, enemy.tanks - Math.round(ally.tanks * 0.08));
-      showBattleArc(allyId, enemyId, "#10b981");
-      addLog(`📣 لبّى الحليف ${ally.flag} ${ally.name} النداء ودخل الحرب ضد ${enemy.flag} ${enemy.name}!`);
+      payer.money = Number((payer.money - cost).toFixed(2));
+      if (kind === "fort") {
+        c.fort = Math.min(5, c.fort + 1);
+        addLog(`🏰 تم رفع تحصينات ${c.name} إلى المستوى ${c.fort}/5.`);
+      } else if (kind === "economy") {
+        c.income = Number((c.income + 1.2).toFixed(2));
+        addLog(`🏭 تم بناء مجمع اقتصادي في ${c.name} فزاد الدخل +$1.2B/دور.`);
+      } else if (kind === "oil") {
+        c.oil = Number((c.oil + 0.6).toFixed(1));
+        c.income = Number((c.income + 0.9).toFixed(2));
+        addLog(`🛢️ تم تطوير حقول النفط في ${c.name} (+0.6M نفط و+$0.9B دخل).`);
+      } else if (kind === "welfare") {
+        player.stability = clamp(player.stability + 7, 15, 99);
+        if (isVassal) c.peopleApproval = clamp((c.peopleApproval ?? 50) + 12, 5, 99);
+        addLog(`🏛️ تم تنفيذ حزمة رفاه واستقرار شعبي (+7% استقرار).`);
+      }
+
       saveGame();
       updateHUD();
       renderCommandDrawer();
     }
 
-    function summonAllAlliesToWar(enemyId) {
-      const enemy = state.countries[enemyId];
-      const list = getActiveAllies().filter(a => !a.atWarWith.includes(enemyId));
-      if (!enemy || list.length === 0) return;
-      if (!spendAP(1)) return;
+    function centralBankAction(mode) {
+      const player = getPlayer();
+      const cb = state.centralBank;
+      if (!cb) return;
 
-      list.forEach(a => {
-        if (!a.atWarWith.includes(enemyId)) a.atWarWith.push(enemyId);
-        if (!enemy.atWarWith.includes(a.id)) enemy.atWarWith.push(a.id);
-        enemy.infantry = Math.max(5, enemy.infantry - Math.round(a.infantry * 0.06));
-        showBattleArc(a.id, enemyId, "#10b981");
-      });
-      addLog(`🌐 انضم ${list.length} من حلفائك إلى الحرب ضد ${enemy.flag} ${enemy.name}.`);
+      if (mode === "hike") {
+        if (!spendAP(1)) return;
+        cb.interestRate = clamp(Number((cb.interestRate + 0.75).toFixed(2)), 0.5, 18);
+        cb.inflation = clamp(Number((cb.inflation - 0.8).toFixed(1)), 0.5, 25);
+        cb.fxIndex = clamp(Number((cb.fxIndex + 2.0).toFixed(1)), 65, 135);
+        addLog(`📈 رفع البنك المركزي الفائدة إلى ${cb.interestRate}%؛ تراجع التضخم إلى ${cb.inflation}%.`);
+      } else if (mode === "cut") {
+        if (!spendAP(1)) return;
+        cb.interestRate = clamp(Number((cb.interestRate - 0.75).toFixed(2)), 0.5, 18);
+        cb.inflation = clamp(Number((cb.inflation + 0.5).toFixed(1)), 0.5, 25);
+        player.income = Number((player.income + 1.3).toFixed(2));
+        addLog(`📉 خفّض البنك المركزي الفائدة إلى ${cb.interestRate}% لتحفيز النمو (+$1.3B دخل).`);
+      } else if (mode === "fxSupport") {
+        if (player.money < 3.5) {
+          addLog("⚠️ تحتاج $3.5B لدعم العملة من الاحتياطي.");
+          return;
+        }
+        if (!spendAP(1)) return;
+        player.money = Number((player.money - 3.5).toFixed(2));
+        cb.fxIndex = clamp(Number((cb.fxIndex + 4.5).toFixed(1)), 65, 135);
+        cb.inflation = clamp(Number((cb.inflation - 0.5).toFixed(1)), 0.5, 25);
+        addLog(`🛡️ تدخل البنك المركزي لدعم العملة؛ ارتفع المؤشر إلى ${cb.fxIndex.toFixed(1)}.`);
+      } else if (mode === "sovereignFund") {
+        if (player.money < 4.5) {
+          addLog("⚠️ تحتاج $4.5B لتنمية الصندوق السيادي.");
+          return;
+        }
+        if (!spendAP(1)) return;
+        player.money = Number((player.money - 4.5).toFixed(2));
+        cb.reserve = Number((cb.reserve + 6.0).toFixed(1));
+        addLog(`💎 ارتفع الاحتياطي السيادي إلى ${fmtMoney(cb.reserve)}.`);
+      }
+
       saveGame();
       updateHUD();
       renderCommandDrawer();
+    }
+
+    function recruitUnit(cid, unitType) {
+      const player = getPlayer();
+      const c = state.countries[cid];
+      if (!c) return;
+      const isVassal = c.owner === player.id && c.id !== player.id;
+      const payer = isVassal ? c : player;
+
+      const costs = { infantry: 1.2, tanks: 2.0, air: 3.2, missiles: 2.6 };
+      const cost = costs[unitType] || 1.5;
+
+      if (payer.money < cost) {
+        addLog(`⚠️ ميزانية ${payer.name} (${fmtMoney(payer.money)}) غير كافية للتجنيد (${fmtMoney(cost)}).`);
+        return;
+      }
+      if (!spendAP(1)) return;
+
+      payer.money = Number((payer.money - cost).toFixed(2));
+      if (unitType === "infantry") {
+        c.infantry += 20;
+        addLog(`🪖 تم تجنيد 20 ألف مشاة في ${c.name}.`);
+      } else if (unitType === "tanks") {
+        c.tanks += 80;
+        addLog(`🛡️ تم تصنيع 80 دبابة في ${c.name}.`);
+      } else if (unitType === "air") {
+        c.air += 25;
+        addLog(`✈️ تم نشر 25 مقاتلة ودفاع جوي في ${c.name}.`);
+      } else if (unitType === "missiles") {
+        c.missiles += 30;
+        addLog(`🚀 تم نشر 30 صاروخاً باليستياً في ${c.name}.`);
+      }
+
+      saveGame();
+      updateHUD();
+      renderSmartBadges();
+      renderCommandDrawer();
+    }
+
+    function setGrandStrategy(mode) {
+      state.grandStrategy = mode;
+      addLog(`🧭 تم ضبط العقيدة الكبرى إلى: ${mode === "hegemony" ? "سيادة وتوسع عسكري" : "قوة اقتصادية وتجارية"}.`);
+      saveGame();
+      renderCommandDrawer();
+    }
+
+    function setPolicy(key, val) {
+      state.policies[key] = val;
+      addLog(`⚖️ تم تحديث السياسة (${key === "taxLevel" ? "الضرائب" : "العقيدة العسكرية"}) إلى: ${val}.`);
+      saveGame();
+      updateHUD();
+      renderSmartBadges();
+      renderCommandDrawer();
+    }
+
+    function runCovertOpsAction() {
+      const player = getPlayer();
+      if (player.money < 3.2) {
+        addLog("⚠️ تحتاج $3.2B لتنفيذ عملية نفوذ خارجية.");
+        return;
+      }
+      if (!spendAP(1)) return;
+
+      player.money = Number((player.money - 3.2).toFixed(2));
+      state.intelNetworkLevel = (state.intelNetworkLevel || 1) + 1;
+      player.money = Number((player.money + 2.1).toFixed(2));
+      addLog(`🕵️ نجحت عملية النفوذ وارتقى مستوى الاستخبارات إلى ${state.intelNetworkLevel}.`);
+      saveGame();
+      updateHUD();
+      renderCommandDrawer();
+    }
+
+    function triggerStrategicEventModal() {
+      const player = getPlayer();
+      const events = [
+        {
+          title: "⚡ أزمة مضائق وممرات بحرية دولية",
+          desc: "تزايد التوتر في الممرات التجارية وارتفاع تكاليف الشحن والطاقة.",
+          aText: "تأمين الممرات بأسطول مشترك ($3.0B • +6% استقرار)",
+          bText: "مناورة دبلوماسية وتهدئة (+$2.5B دخل مؤقت • -3% استقرار)",
+          onA: () => {
+            if (player.money >= 3.0) {
+              player.money = Number((player.money - 3.0).toFixed(2));
+              player.stability = clamp(player.stability + 6, 15, 99);
+              addLog("⚓ أمّنت الممرات البحرية وارتفع الاستقرار +6%.");
+            }
+          },
+          onB: () => {
+            player.money = Number((player.money + 2.5).toFixed(2));
+            player.stability = clamp(player.stability - 3, 15, 99);
+            addLog("🕊️ حققت عوائد تهدئة الملاحة (+$2.5B).");
+          }
+        },
+        {
+          title: "🔬 اختراق علمي في تكنولوجيا الدفاع والطاقة",
+          desc: "أعلنت مراكز الأبحاث الوطنية عن تقدم ملموس في المنظومات المتقدمة.",
+          aText: "اعتماد المنظومات في الجيش (+8% كفاءة قتالية • $3.5B)",
+          bText: "توجيه الابتكار للتصنيع والاتصالات (+$1.8B دخل/دور • $2.5B)",
+          onA: () => {
+            if (player.money >= 3.5) {
+              player.money = Number((player.money - 3.5).toFixed(2));
+              state.techBonus = Number(((state.techBonus || 1) + 0.08).toFixed(2));
+              addLog("🔬 ارتفعت الكفاءة التقنية للقوات +8%.");
+            }
+          },
+          onB: () => {
+            if (player.money >= 2.5) {
+              player.money = Number((player.money - 2.5).toFixed(2));
+              player.income = Number((player.income + 1.8).toFixed(2));
+              addLog("💡 تحوّل الابتكار إلى عوائد اقتصادية (+$1.8B/دور).");
+            }
+          }
+        }
+      ];
+
+      const ev = events[state.turn % events.length];
+      document.getElementById("infoModalTitle").textContent = ev.title;
+      document.getElementById("infoModalBody").innerHTML = `
+        <div class="info-box">
+          <p style="font-size:12px; color:#e2e8f0; line-height:1.55;">${ev.desc}</p>
+        </div>
+        <button type="button" class="btn-emerald" style="width:100%; padding:10px; border-radius:9px; font-size:12px;" id="evOptABtn">${ev.aText}</button>
+        <button type="button" class="btn-gold" style="width:100%; padding:10px; border-radius:9px; font-size:12px;" id="evOptBBtn">${ev.bText}</button>
+      `;
+      document.getElementById("infoModal").classList.remove("hidden");
+
+      document.getElementById("evOptABtn").onclick = () => {
+        ev.onA();
+        closeInfoModal();
+        saveGame();
+        updateHUD();
+        renderSmartBadges();
+        renderCommandDrawer();
+      };
+      document.getElementById("evOptBBtn").onclick = () => {
+        ev.onB();
+        closeInfoModal();
+        saveGame();
+        updateHUD();
+        renderSmartBadges();
+        renderCommandDrawer();
+      };
     }
 
     function bombardNation(targetId) {
-      const p = getPlayer();
-      const t = state.countries[targetId];
-      if (!p || !t) return;
-      if (p.money < 2.8) { addLog("⚠️ تحتاج $2.80B للقصف الصاروخي والجوي."); return; }
+      const player = getPlayer();
+      const target = state.countries[targetId];
+      if (!target) return;
+      if (player.money < 2.8) {
+        addLog("⚠️ تحتاج $2.8B لتنفيذ قصف صاروخي وجوي.");
+        return;
+      }
       if (!spendAP(1)) return;
 
-      p.money = Number((p.money - 2.8).toFixed(2));
-      t.fort = Math.max(0, t.fort - 1);
-      t.infantry = Math.max(5, Math.round(t.infantry * 0.85));
-      t.tanks = Math.max(10, Math.round(t.tanks * 0.85));
-      if (!p.atWarWith.includes(t.id)) p.atWarWith.push(t.id);
-      if (!t.atWarWith.includes(p.id)) t.atWarWith.push(p.id);
-      showBattleArc(p.id, t.id, "#fbbf24");
-      addLog(`🚀 نفّذت قصفاً صاروخياً وجوياً على ${t.flag} ${t.name} وأضعفت تحصيناتها.`);
+      player.money = Number((player.money - 2.8).toFixed(2));
+      target.fort = Math.max(0, target.fort - 1);
+      target.infantry = Math.max(5, target.infantry - 12);
+      target.tanks = Math.max(5, target.tanks - 18);
+      showBattleArc(player.id, target.id, "#f59e0b");
+      addLog(`🚀 نفّذت قصفاً صاروخياً وجوياً على ${target.name} فأضعفت تحصيناته وقواته.`);
       saveGame();
       updateHUD();
+      renderSmartBadges();
       renderCommandDrawer();
     }
 
     function blockadeNation(targetId) {
-      const p = getPlayer();
-      const t = state.countries[targetId];
-      if (!p || !t) return;
-      if (p.money < 2.2) { addLog("⚠️ تحتاج $2.20B لفرض الحصار البحري."); return; }
+      const player = getPlayer();
+      const target = state.countries[targetId];
+      if (!target) return;
+      if (player.money < 2.2) {
+        addLog("⚠️ تحتاج $2.2B لفرض حصار بحري.");
+        return;
+      }
       if (!spendAP(1)) return;
 
-      p.money = Number((p.money - 2.2).toFixed(2));
-      t.blockaded = true;
-      t.income = Number((t.income * 0.85).toFixed(2));
-      addLog(`🚢 فرضت حصاراً بحرياً واقتصادياً على ${t.flag} ${t.name}.`);
+      player.money = Number((player.money - 2.2).toFixed(2));
+      target.blockaded = true;
+      target.income = Number(Math.max(0.5, target.income * 0.85).toFixed(2));
+      showBattleArc(player.id, target.id, "#38bdf8");
+      addLog(`🚢 فرضت حصاراً بحرياً واقتصادياً على ${target.name}.`);
       saveGame();
       updateHUD();
       renderCommandDrawer();
     }
 
     function declareWarAction(targetId) {
-      const p = getPlayer();
-      const t = state.countries[targetId];
-      if (!p || !t) return;
+      const player = getPlayer();
+      const target = state.countries[targetId];
+      if (!target) return;
       if (!spendAP(1)) return;
 
-      if (!p.atWarWith.includes(t.id)) p.atWarWith.push(t.id);
-      if (!t.atWarWith.includes(p.id)) t.atWarWith.push(p.id);
-      p.alliedWith = p.alliedWith.filter(id => id !== t.id);
-      state.relations[t.id] = -100;
-      addLog(`🔥 أعلنت ${p.flag} ${p.name} الحرب رسمياً على ${t.flag} ${t.name}!`);
+      if (!player.atWarWith.includes(target.id)) player.atWarWith.push(target.id);
+      if (!target.atWarWith.includes(player.id)) target.atWarWith.push(player.id);
+      player.alliedWith = player.alliedWith.filter(id => id !== target.id);
+      state.relations[target.id] = -100;
+
+      showBattleArc(player.id, target.id, "#e11d48");
+      addLog(`🔥 أعلنت ${player.name} الحرب رسمياً على ${target.fullName}!`);
       saveGame();
       updateHUD();
       renderWorldPolygons();
@@ -3088,43 +3653,37 @@
     }
 
     function diplomacyAction(targetId, kind) {
-      const p = getPlayer();
-      const t = state.countries[targetId];
-      if (!p || !t) return;
+      const player = getPlayer();
+      const target = state.countries[targetId];
+      if (!target) return;
 
       if (kind === "ally") {
         if (!spendAP(1)) return;
-        const curRel = state.relations[t.id] ?? 0;
-        if (curRel >= -15 || p.money > 150) {
-          if (!p.alliedWith.includes(t.id)) p.alliedWith.push(t.id);
-          p.atWarWith = p.atWarWith.filter(id => id !== t.id);
-          state.relations[t.id] = clamp(curRel + 30, -100, 100);
-          addLog(`🤝 تم إبرام التحالف مع ${t.flag} ${t.name}!`);
-        } else {
-          state.relations[t.id] = clamp(curRel - 5, -100, 100);
-          addLog(`⚠️ ترددت ${t.flag} ${t.name} في التحالف حالياً؛ حسّن العلاقات أولاً.`);
-        }
+        if (!player.alliedWith.includes(target.id)) player.alliedWith.push(target.id);
+        player.atWarWith = player.atWarWith.filter(id => id !== target.id);
+        state.relations[target.id] = clamp((state.relations[target.id] ?? 0) + 35, -100, 100);
+        addLog(`🤝 أبرمت ${player.name} معاهدة تحالف مع ${target.fullName}.`);
       } else if (kind === "improve") {
-        if (p.money < 1.5) { addLog("⚠️ تحتاج $1.50B للبعثة الدبلوماسية."); return; }
+        if (player.money < 1.5) {
+          addLog("⚠️ تحتاج $1.5B لإرسال بعثة دبلوماسية.");
+          return;
+        }
         if (!spendAP(1)) return;
-        p.money = Number((p.money - 1.5).toFixed(2));
-        state.relations[t.id] = clamp((state.relations[t.id] ?? 0) + 18, -100, 100);
-        addLog(`🕊️ تحسنت العلاقات الدبلوماسية مع ${t.flag} ${t.name} (${state.relations[t.id]}).`);
+        player.money = Number((player.money - 1.5).toFixed(2));
+        state.relations[target.id] = clamp((state.relations[target.id] ?? 0) + 18, -100, 100);
+        addLog(`🕊️ تحسنت العلاقات مع ${target.name} (+18).`);
       } else if (kind === "ultimatum") {
         if (!spendAP(1)) return;
-        state.relations[t.id] = clamp((state.relations[t.id] ?? 0) - 25, -100, 100);
-        if (calcCountryPower(p) > calcCountryPower(t) * 1.45) {
-          p.money = Number((p.money + 2.0).toFixed(2));
-          addLog(`⚡ رضخت ${t.flag} ${t.name} للإنذار ودفعت $2.00B تعويضاً سياسياً.`);
-        } else {
-          addLog(`⚡ رفضت ${t.flag} ${t.name} الإنذار وتوترت العلاقات.`);
-        }
+        state.relations[target.id] = clamp((state.relations[target.id] ?? 0) - 30, -100, 100);
+        target.money = Number(Math.max(1.0, target.money - 2.0).toFixed(2));
+        player.money = Number((player.money + 2.0).toFixed(2));
+        addLog(`⚡ وجهت إنذاراً حازماً إلى ${target.name} وحصّلت $2.0B.`);
       } else if (kind === "sanction") {
         if (!spendAP(1)) return;
-        if (!state.sanctionedByUs.includes(t.id)) state.sanctionedByUs.push(t.id);
-        t.income = Number((t.income * 0.9).toFixed(2));
-        state.relations[t.id] = clamp((state.relations[t.id] ?? 0) - 20, -100, 100);
-        addLog(`🚫 فرضت عقوبات اقتصادية على ${t.flag} ${t.name}.`);
+        if (!state.sanctionedByUs.includes(target.id)) state.sanctionedByUs.push(target.id);
+        state.relations[target.id] = clamp((state.relations[target.id] ?? 0) - 25, -100, 100);
+        target.income = Number(Math.max(0.5, target.income * 0.9).toFixed(2));
+        addLog(`🚫 فرضت عقوبات اقتصادية على ${target.name}.`);
       }
 
       saveGame();
@@ -3135,36 +3694,44 @@
     }
 
     function tradeAction(targetId, kind) {
-      const p = getPlayer();
-      const t = state.countries[targetId];
-      if (!p || !t) return;
+      const player = getPlayer();
+      const target = state.countries[targetId];
+      if (!target) return;
 
       if (kind === "pact") {
-        if (p.money < 2.0) { addLog("⚠️ تحتاج $2.00B لاتفاقية التجارة الحرة."); return; }
+        if (player.money < 2.0) {
+          addLog("⚠️ تحتاج $2.0B لإبرام اتفاقية تجارة حرة.");
+          return;
+        }
         if (!spendAP(1)) return;
-        p.money = Number((p.money - 2.0).toFixed(2));
-        if (!state.tradePartners.includes(t.id)) state.tradePartners.push(t.id);
-        state.relations[t.id] = clamp((state.relations[t.id] ?? 0) + 12, -100, 100);
-        addLog(`📦 وقّعت اتفاقية تجارة حرة مع ${t.flag} ${t.name} (+$1.4B/دور).`);
+        player.money = Number((player.money - 2.0).toFixed(2));
+        if (!state.tradePartners.includes(target.id)) state.tradePartners.push(target.id);
+        player.income = Number((player.income + 1.4).toFixed(2));
+        addLog(`📦 أبرمت اتفاقية تجارة حرة مع ${target.name} (+$1.4B/دور).`);
       } else if (kind === "oilDeal") {
-        if (p.money < 2.4) { addLog("⚠️ تحتاج $2.40B لصفقة الطاقة."); return; }
+        if (player.money < 2.4) {
+          addLog("⚠️ تحتاج $2.4B لإبرام صفقة طاقة ونفط.");
+          return;
+        }
         if (!spendAP(1)) return;
-        p.money = Number((p.money - 2.4).toFixed(2));
-        p.oil = Number((p.oil + 0.5).toFixed(1));
-        p.income = Number((p.income + 1.1).toFixed(2));
-        addLog(`🛢️ أبرمت صفقة نفط وطاقة مع ${t.flag} ${t.name}.`);
+        player.money = Number((player.money - 2.4).toFixed(2));
+        player.oil = Number((player.oil + 0.5).toFixed(1));
+        player.income = Number((player.income + 1.1).toFixed(2));
+        addLog(`🛢️ أتممت صفقة إمداد طاقة مع ${target.name} (+0.5M نفط).`);
       } else if (kind === "jointVenture") {
-        if (p.money < 3.0) { addLog("⚠️ تحتاج $3.00B للمشروع المشترك."); return; }
+        if (player.money < 3.0) {
+          addLog("⚠️ تحتاج $3.0B لتمويل مشروع مشترك.");
+          return;
+        }
         if (!spendAP(1)) return;
-        p.money = Number((p.money - 3.0).toFixed(2));
-        p.income = Number((p.income + 1.5).toFixed(2));
-        t.income = Number((t.income + 0.7).toFixed(2));
-        addLog(`🏗️ دشّنت مشروعاً مشتركاً مع ${t.flag} ${t.name}.`);
+        player.money = Number((player.money - 3.0).toFixed(2));
+        player.income = Number((player.income + 1.6).toFixed(2));
+        addLog(`🏗️ أطلقت مشروعاً مشتركاً مع ${target.name} (+$1.6B/دور).`);
       } else if (kind === "loan") {
         if (!spendAP(1)) return;
-        p.money = Number((p.money + 4.5).toFixed(2));
-        state.centralBank.inflation = clamp(Number((state.centralBank.inflation + 0.3).toFixed(1)), 0.8, 25);
-        addLog(`🏦 حصلت على سيولة ومبادلة مالية بقيمة +$4.50B عبر ${t.flag} ${t.name}.`);
+        player.money = Number((player.money + 4.5).toFixed(2));
+        state.centralBank.inflation = clamp(Number((state.centralBank.inflation + 0.3).toFixed(1)), 0.5, 25);
+        addLog(`🏦 حصلت على تمويل وسيولة بقيمة +$4.5B بالتنسيق مع ${target.name}.`);
       }
 
       saveGame();
@@ -3173,127 +3740,30 @@
     }
 
     function intelAction(targetId, kind) {
-      const p = getPlayer();
-      const t = state.countries[targetId];
-      if (!p || !t) return;
-
-      if (kind === "recon") {
-        if (p.money < 1.4) { addLog("⚠️ تحتاج $1.40B للاستطلاع."); return; }
-        if (!spendAP(1)) return;
-        p.money = Number((p.money - 1.4).toFixed(2));
-        t.spied = true;
-        addLog(`🛰️ كشفت الاستخبارات جاهزية ${t.flag} ${t.name} (القوة ⚔️${calcCountryPower(t)}).`);
-      } else if (kind === "sabotage") {
-        if (p.money < 2.8) { addLog("⚠️ تحتاج $2.80B لعمليات التخريب."); return; }
-        if (!spendAP(1)) return;
-        p.money = Number((p.money - 2.8).toFixed(2));
-        t.infantry = Math.max(5, Math.round(t.infantry * 0.9));
-        t.stability = clamp(t.stability - 6, 15, 100);
-        addLog(`💥 نفّذت عملية تخريب استخباراتية أضعفت قدرات ${t.flag} ${t.name}.`);
-      }
-
-      saveGame();
-      updateHUD();
-      renderCommandDrawer();
-    }
-
-    function upgradeTerritory(targetId, kind, cost) {
-      const p = getPlayer();
-      const target = state.countries[targetId];
-      if (!target) return;
-      if (p.money < cost) { addLog(`⚠️ الميزانية غير كافية (${fmtMoney(cost)}).`); return; }
-      if (!spendAP(1)) return;
-
-      p.money = Number((p.money - cost).toFixed(2));
-      if (kind === "fort") {
-        target.fort = Math.min(5, target.fort + 1);
-        addLog(`🏰 تم رفع تحصين ${target.flag} ${target.name} إلى ${target.fort}/5.`);
-      } else if (kind === "economy") {
-        target.income = Number((target.income + 1.2).toFixed(2));
-        addLog(`🏭 تم بناء مجمع صناعي وتجاري في ${target.flag} ${target.name} (+$1.20B/دور).`);
-      } else if (kind === "oil") {
-        target.oil = Number((target.oil + 0.6).toFixed(1));
-        target.income = Number((target.income + 0.9).toFixed(2));
-        addLog(`🛢️ تم تطوير حقول ومصافي النفط في ${target.flag} ${target.name}.`);
-      } else if (kind === "welfare") {
-        target.stability = clamp(target.stability + 7, 0, 100);
-        if (target.owner === p.id && target.id !== p.id) {
-          target.peopleApproval = clamp((target.peopleApproval ?? 45) + 10, 0, 100);
-        }
-        addLog(`🏛️ تم إطلاق حزمة رفاه واستقرار في ${target.flag} ${target.name}.`);
-      }
-
-      saveGame();
-      updateHUD();
-      renderSmartBadges();
-      renderCommandDrawer();
-    }
-
-    function centralBankAction(kind) {
-      const p = getPlayer();
-      const cb = state.centralBank;
-      if (!cb) return;
-
-      if (kind === "hike") {
-        if (!spendAP(1)) return;
-        cb.interestRate = clamp(Number((cb.interestRate + 0.75).toFixed(2)), 0.5, 18);
-        cb.inflation = clamp(Number((cb.inflation - 0.8).toFixed(1)), 0.5, 25);
-        cb.fxIndex = clamp(Number((cb.fxIndex + 2.0).toFixed(1)), 65, 135);
-        addLog(`📈 رفع البنك المركزي الفائدة إلى ${cb.interestRate}%؛ التضخم الآن ${cb.inflation}%.`);
-      } else if (kind === "cut") {
-        if (!spendAP(1)) return;
-        cb.interestRate = clamp(Number((cb.interestRate - 0.75).toFixed(2)), 0.5, 18);
-        cb.inflation = clamp(Number((cb.inflation + 0.5).toFixed(1)), 0.5, 25);
-        p.income = Number((p.income + 1.3).toFixed(2));
-        addLog(`📉 خفّض البنك المركزي الفائدة إلى ${cb.interestRate}% لتحفيز النمو.`);
-      } else if (kind === "fxSupport") {
-        if (p.money < 3.5) { addLog("⚠️ تحتاج $3.50B لدعم العملة."); return; }
-        if (!spendAP(1)) return;
-        p.money = Number((p.money - 3.5).toFixed(2));
-        cb.fxIndex = clamp(Number((cb.fxIndex + 4.5).toFixed(1)), 65, 135);
-        cb.inflation = clamp(Number((cb.inflation - 0.5).toFixed(1)), 0.5, 25);
-        addLog(`🛡️ دعم البنك المركزي العملة؛ المؤشر الآن ${cb.fxIndex.toFixed(1)}.`);
-      } else if (kind === "sovereignFund") {
-        if (p.money < 4.5) { addLog("⚠️ تحتاج $4.50B لتنمية الصندوق السيادي."); return; }
-        if (!spendAP(1)) return;
-        p.money = Number((p.money - 4.5).toFixed(2));
-        cb.reserve = Number((cb.reserve + 6.0).toFixed(1));
-        addLog(`💎 ارتفع الاحتياطي السيادي إلى ${fmtMoney(cb.reserve)}.`);
-      }
-
-      saveGame();
-      updateHUD();
-      renderCommandDrawer();
-    }
-
-    function recruitUnit(targetId, kind) {
       const player = getPlayer();
       const target = state.countries[targetId];
       if (!target) return;
 
-      const payer = (target.owner === player.id && target.id !== player.id) ? target : player;
-      const costs = { infantry: 1.2, tanks: 2.0, air: 3.2, missiles: 2.6 };
-      const cost = costs[kind] || 1.5;
-
-      if (payer.money < cost) {
-        addLog(`⚠️ ميزانية ${payer.name} (${fmtMoney(payer.money)}) لا تكفي للتجنيد (${fmtMoney(cost)}).`);
-        return;
-      }
-      if (!spendAP(1)) return;
-
-      payer.money = Number((payer.money - cost).toFixed(2));
-      if (kind === "infantry") {
-        target.infantry += 20;
-        addLog(`🪖 تم تجنيد 20 ألف مشاة في ${target.name} (خصم ${fmtMoney(cost)} من ميزانية ${payer.name}).`);
-      } else if (kind === "tanks") {
-        target.tanks += 80;
-        addLog(`🛡️ تم تسليم 80 دبابة ومدرعة إلى ${target.name} (خصم ${fmtMoney(cost)} من ميزانية ${payer.name}).`);
-      } else if (kind === "air") {
-        target.air += 25;
-        addLog(`✈️ تم نشر 25 مقاتلة في ${target.name} (خصم ${fmtMoney(cost)} من ميزانية ${payer.name}).`);
-      } else if (kind === "missiles") {
-        target.missiles += 30;
-        addLog(`🚀 تم نشر 30 صاروخاً في ${target.name} (خصم ${fmtMoney(cost)} من ميزانية ${payer.name}).`);
+      if (kind === "recon") {
+        if (player.money < 1.4) {
+          addLog("⚠️ تحتاج $1.4B للاستطلاع العسكري.");
+          return;
+        }
+        if (!spendAP(1)) return;
+        player.money = Number((player.money - 1.4).toFixed(2));
+        target.spied = true;
+        addLog(`🛰️ اكتمل الاستطلاع العسكري لـ ${target.name} (القوة: ⚔️${calcCountryPower(target)} • التحصين: ${target.fort}/5).`);
+      } else if (kind === "sabotage") {
+        if (player.money < 2.8) {
+          addLog("⚠️ تحتاج $2.8B لتنفيذ عملية التخريب.");
+          return;
+        }
+        if (!spendAP(1)) return;
+        player.money = Number((player.money - 2.8).toFixed(2));
+        target.infantry = Math.max(5, target.infantry - 8);
+        target.tanks = Math.max(5, target.tanks - 12);
+        target.stability = clamp(target.stability - 5, 15, 99);
+        addLog(`💥 نُفذت عملية تخريب في ${target.name} فأضعفت قواتها واستقرارها.`);
       }
 
       saveGame();
@@ -3302,213 +3772,106 @@
       renderCommandDrawer();
     }
 
-    function setPolicy(key, val) {
-      state.policies[key] = val;
-      addLog(`⚖️ تم تحديث السياسة (${key === "taxLevel" ? "الضرائب" : "العقيدة العسكرية"}) إلى: ${val}.`);
-      saveGame();
-      updateHUD();
-      renderCommandDrawer();
-    }
-
-    function setGrandStrategy(val) {
-      state.grandStrategy = val;
-      addLog(`🧭 تم اعتماد العقيدة الكبرى: ${val === "hegemony" ? "سيادة وتوسع عسكري" : "قوة اقتصادية وتجارية"}.`);
-      saveGame();
-      renderCommandDrawer();
-    }
-
-    function runCovertOpsAction() {
-      const p = getPlayer();
-      if (p.money < 3.2) { addLog("⚠️ تحتاج $3.20B للعمليات الاستخباراتية."); return; }
-      if (!spendAP(1)) return;
-      p.money = Number((p.money - 3.2).toFixed(2));
-      state.intelNetworkLevel = Math.min(5, (state.intelNetworkLevel || 1) + 1);
-      p.money = Number((p.money + 3.8).toFixed(2));
-      addLog(`🕵️ نجحت العملية الاستخباراتية؛ مستوى الشبكة الآن ${state.intelNetworkLevel} وعائدها +$3.80B.`);
-      saveGame();
-      updateHUD();
-      renderCommandDrawer();
-    }
-
-    function triggerStrategicEventModal() {
-      const p = getPlayer();
-      const events = [
-        {
-          title: "⚡ أزمة طاقة وممرات ملاحية طارئة",
-          desc: "اضطرابات في سلاسل الإمداد والطاقة العالمية تتطلب قراراً سيادياً فورياً من قيادة " + p.name,
-          choices: [
-            { label: "تحريك الأسطول وتأمين الممرات ($2.5B)", fn: () => { p.money = Number((p.money - 2.5).toFixed(2)); p.oil = Number((p.oil + 0.7).toFixed(1)); addLog("🚢 تم تأمين الممرات البحرية وزيادة الإمدادات النفطية."); } },
-            { label: "إطلاق حزمة دعم اقتصادي محلي ($3.0B)", fn: () => { p.money = Number((p.money - 3.0).toFixed(2)); p.stability = clamp(p.stability + 8, 0, 100); addLog("🏛️ تم دعم السوق المحلي ورفع الاستقرار الشعبي."); } }
-          ]
-        },
-        {
-          title: "🛰️ تسريب خطط عسكرية لخصم إقليمي",
-          desc: "رصدت أجهزة الاستخبارات تحركات غير معتادة على الحدود تتطلب استجابة سريعة.",
-          choices: [
-            { label: "رفع الجاهزية ونشر دفاعات (+15 دبابات، +10 صواريخ)", fn: () => { p.tanks += 15; p.missiles += 10; addLog("🛡️ تم رفع الجاهزية الدفاعية والصاروخية على الحدود."); } },
-            { label: "تحرك دبلوماسي استباقي لاحتواء التوتر", fn: () => { p.stability = clamp(p.stability + 4, 0, 100); addLog("🕊️ تحرك دبلوماسي لاحتواء التوتر الإقليمي."); } }
-          ]
-        }
-      ];
-      const ev = events[state.turn % events.length];
-      document.getElementById("infoModalTitle").textContent = ev.title;
-      document.getElementById("infoModalBody").innerHTML = `
-        <p style="font-size:12px; color:#e2e8f0; line-height:1.55;">${ev.desc}</p>
-        ${ev.choices.map((ch, idx) => `<button type="button" class="btn-gold" style="width:100%; padding:10px; border-radius:9px; font-size:12px;" data-ev-idx="${idx}">${ch.label}</button>`).join("")}
-      `;
-      document.getElementById("infoModalBody").querySelectorAll("[data-ev-idx]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.evIdx);
-          if (ev.choices[idx]) ev.choices[idx].fn();
-          closeInfoModal();
-          saveGame();
-          updateHUD();
-          renderSmartBadges();
-          renderCommandDrawer();
-        });
-      });
-      document.getElementById("infoModal").classList.remove("hidden");
-    }
-
     function openSummitModal() {
-      const p = getPlayer();
-      const myOrgs = new Set(p.orgs || []);
-      const myPower = Math.max(25, calcCountryPower(p));
-      const allSorted = Object.values(state.countries)
-        .filter(c => !c.annexedInto)
-        .sort((a, b) => calcCountryPower(b) - calcCountryPower(a));
+      const player = getPlayer();
+      const myOrgs = player.orgs || [];
+      const st = getTotalStats();
 
-      const cardsHtml = ORG_CATALOG.map(org => {
-        const isMember = myOrgs.has(org.id) || myOrgs.has(org.shortTag);
-        const members = allSorted.filter(c => (c.orgs || []).includes(org.shortTag) || org.set.has(c.id));
-        const totalMemberPow = Math.max(100, members.reduce((s, c) => s + calcCountryPower(c), 0));
-        const myVoteShare = ((myPower / (totalMemberPow + (isMember ? 0 : myPower))) * 100).toFixed(1);
+      const orgCardsHTML = ORG_CATALOG.map(org => {
+        const isMember = myOrgs.includes(org.id) || myOrgs.includes(org.shortTag);
+        const meetsCriteria = st.oil >= org.minOil && st.money >= org.minMoney && st.power >= org.minPower;
+        const statusBadge = isMember
+          ? `<span class="status-pill" style="background:rgba(16,185,129,0.2); color:#6ee7b7;">عضو نشط</span>`
+          : `<span class="status-pill" style="background:rgba(148,163,184,0.18); color:#cbd5e1;">غير منضم</span>`;
 
-        const meetsCriteria = p.oil >= org.minOil && p.money >= org.minMoney && myPower >= org.minPower;
-        const avgMemberRel = members.length > 0
-          ? members.reduce((s, c) => s + (c.id === p.id ? 60 : (state.relations[c.id] ?? 0)), 0) / members.length
-          : 20;
-        const approvalChance = clamp(Math.round((meetsCriteria ? 68 : 25) + avgMemberRel * 0.35 + (myPower / 60)), 10, 96);
+        const actionBtn = isMember
+          ? `<button type="button" class="btn-dark" style="padding:6px 10px; border-radius:7px; font-size:11px;" onclick="toggleOrgMembership('${org.id}', false)">مغادرة المنظمة</button>`
+          : `<button type="button" class="btn-cyan" style="padding:6px 10px; border-radius:7px; font-size:11px;" onclick="toggleOrgMembership('${org.id}', true)">طلب الانضمام (1⚡)</button>`;
 
         return `
-          <div class="conquest-option-card ${isMember ? "active-choice" : ""}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>
-                <strong style="font-size:13px; color:#f8fafc;">${org.name}</strong>
-                <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">${org.desc}</div>
-              </div>
-              <span class="status-pill" style="background:${isMember ? "rgba(16,185,129,0.22)" : "rgba(148,163,184,0.16)"}; color:${isMember ? "#6ee7b7" : "#cbd5e1"};">
-                ${isMember ? "عضو نشط" : "غير منضم"}
-              </span>
+          <div class="info-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:12.5px; color:var(--gold-light);">${org.name}</strong>
+              ${statusBadge}
             </div>
-            <div class="intel-grid-3">
-              <div class="mini-cell"><span>الأعضاء</span><strong>${members.length} دول</strong></div>
-              <div class="mini-cell"><span>ثقل صوتك</span><strong style="color:var(--gold-light);">${myVoteShare}%</strong></div>
-              <div class="mini-cell"><span>احتمال القبول</span><strong style="color:#38bdf8;">${approvalChance}%</strong></div>
+            <p style="font-size:11px; color:#cbd5e1; margin-top:4px; line-height:1.45;">${org.desc}</p>
+            <div style="font-size:10px; color:#94a3b8; margin-top:5px;">
+              المعايير المرجعية: نفط ≥ ${org.minOil}M • ميزانية ≥ $${org.minMoney}B • قوة ≥ ⚔️${org.minPower}
+              ${meetsCriteria ? `<span style="color:#34d399;"> • (تستوفي المعايير)</span>` : ""}
             </div>
-            <div style="font-size:10px; color:#94a3b8;">
-              شروط الانضمام: نفط ≥ ${org.minOil}M • ميزانية ≥ $${org.minMoney}B • قوة ≥ ${org.minPower}
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              ${!isMember ? `
-                <button type="button" class="btn-cyan" style="padding:6px 10px; border-radius:7px; font-size:11px;" onclick="applyToOrg('${org.id}')">
-                  🗳️ طلب الانضمام والتصويت (1⚡)
-                </button>
-              ` : `
-                <button type="button" class="btn-dark" style="padding:6px 10px; border-radius:7px; font-size:11px;" onclick="leaveOrg('${org.id}')">
-                  🚪 مغادرة المنظمة
-                </button>
-              `}
-            </div>
-            <div class="org-vote-card">
-              <div style="font-size:10.5px; font-weight:800; color:#fde047; margin-bottom:5px;">⚖️ تصويت موزون بقوة الدول داخل ${org.shortTag}:</div>
-              <div class="actions-grid-2">
-                <button type="button" class="btn-emerald" style="padding:6px 8px; border-radius:7px; font-size:10.5px;" onclick="castOrgVote('${org.id}', 'expand')">
-                  تصويت: توسع واستثمار مشترك (1⚡)
-                </button>
-                <button type="button" class="btn-blue" style="padding:6px 8px; border-radius:7px; font-size:10.5px;" onclick="castOrgVote('${org.id}', 'deterrence')">
-                  تصويت: ردع وتنسيق أمني (1⚡)
-                </button>
-              </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:7px;">
+              ${actionBtn}
             </div>
           </div>
         `;
       }).join("");
 
-      document.getElementById("summitBody").innerHTML = `
-        <div class="info-box">
-          <div style="font-size:11.5px; font-weight:800; color:#67e8f9;">
-            سيادة ${p.flag} ${p.name}: قوة ${myPower} • نفط ${p.oil}M • ميزانية ${fmtMoney(p.money)}
-          </div>
-          <div style="font-size:10px; color:#94a3b8; margin-top:3px;">
-            ملاحظة: منظمات الدول التابعة مستقلة عن منظمات وطنك الأم (${p.name}) ولا تدمج عضويتها تلقائياً.
+      const voteHTML = `
+        <div class="org-vote-card">
+          <strong style="font-size:12px; color:#fde047;">🗳️ التصويت والقرارات الجيوسياسية في المنظمات:</strong>
+          <div class="actions-grid-2" style="margin-top:7px;">
+            <button type="button" class="btn-gold" style="padding:8px; border-radius:8px; font-size:11px;" onclick="castOrgVote('opecCut')">
+              🛢️ تصويت أوبك: خفض الإنتاج ورفع الأسعار (+$2.2B دخل • 1⚡)
+            </button>
+            <button type="button" class="btn-emerald" style="padding:8px; border-radius:8px; font-size:11px;" onclick="castOrgVote('blocStimulus')">
+              🌐 تصويت التكتلات: حزمة تنمية وتجارة (+$2.0B دخل • +3% استقرار • 1⚡)
+            </button>
           </div>
         </div>
-        ${cardsHtml}
       `;
+
+      document.getElementById("summitBody").innerHTML = orgCardsHTML + voteHTML;
       document.getElementById("summitModal").classList.remove("hidden");
     }
 
-    function applyToOrg(orgId) {
-      const p = getPlayer();
+    function toggleOrgMembership(orgId, join) {
+      const player = getPlayer();
       const org = ORG_CATALOG.find(o => o.id === orgId);
       if (!org) return;
       if (!spendAP(1)) return;
 
-      const myPower = calcCountryPower(p);
-      const meets = p.oil >= org.minOil && p.money >= org.minMoney && myPower >= org.minPower;
-      if (meets || myPower >= org.minPower * 0.85) {
-        if (!Array.isArray(p.orgs)) p.orgs = [];
-        if (!p.orgs.includes(org.shortTag)) p.orgs.push(org.shortTag);
-        addLog(`🌐 تمت الموافقة على انضمام ${p.flag} ${p.name} إلى ${org.name}!`);
+      if (!Array.isArray(player.orgs)) player.orgs = [];
+      if (join) {
+        if (!player.orgs.includes(org.id)) player.orgs.push(org.id);
+        if (!player.orgs.includes(org.shortTag)) player.orgs.push(org.shortTag);
+        addLog(`🌐 انضمت ${player.name} رسمياً إلى ${org.name}!`);
       } else {
-        addLog(`⚠️ لم يستوفِ طلب الانضمام إلى ${org.shortTag} المعايير المطلوبة في هذا الدور.`);
+        player.orgs = player.orgs.filter(x => x !== org.id && x !== org.shortTag);
+        addLog(`🚪 غادرت ${player.name} عضوية ${org.name}.`);
       }
+
       saveGame();
       updateHUD();
-      openSummitModal();
       renderCommandDrawer();
+      openSummitModal();
     }
 
-    function leaveOrg(orgId) {
-      const p = getPlayer();
-      const org = ORG_CATALOG.find(o => o.id === orgId);
-      if (!org || !Array.isArray(p.orgs)) return;
-      p.orgs = p.orgs.filter(t => t !== org.shortTag);
-      addLog(`🚪 غادرت ${p.flag} ${p.name} منظمة ${org.shortTag}.`);
-      saveGame();
-      openSummitModal();
-      renderCommandDrawer();
-    }
-
-    function castOrgVote(orgId, motion) {
-      const p = getPlayer();
-      const org = ORG_CATALOG.find(o => o.id === orgId);
-      if (!org) return;
+    function castOrgVote(kind) {
+      const player = getPlayer();
       if (!spendAP(1)) return;
-
-      if (motion === "expand") {
-        p.income = Number((p.income + 1.2).toFixed(2));
-        if (org.id === "OPEC") state.opecQuotaMode = "cut";
-        addLog(`🗳️ أقرّت منظمة ${org.shortTag} قرار التوسع الاقتصادي؛ دخل ${p.name} +$1.20B/دور.`);
+      if (kind === "opecCut") {
+        state.opecQuotaMode = "cut";
+        player.income = Number((player.income + 2.2).toFixed(2));
+        addLog(`🛢️ أُقرّ تصويت خفض الإنتاج ورفع عوائد الطاقة (+$2.2B/دور).`);
       } else {
-        p.missiles += 8;
-        p.stability = clamp(p.stability + 3, 0, 100);
-        addLog(`🗳️ أقرّت منظمة ${org.shortTag} قرار التنسيق والردع؛ تعزيز الدفاعات و+8 صواريخ.`);
+        player.income = Number((player.income + 2.0).toFixed(2));
+        player.stability = clamp(player.stability + 3, 15, 99);
+        addLog(`🌐 أُقرّ تصويت التحفيز الاقتصادي والتجاري (+$2.0B/دور • +3% استقرار).`);
       }
       saveGame();
       updateHUD();
-      openSummitModal();
       renderCommandDrawer();
+      openSummitModal();
     }
 
     function openLogModal() {
-      document.getElementById("infoModalTitle").textContent = "📜 سجل العمليات والقرارات السيادية";
+      document.getElementById("infoModalTitle").textContent = "📜 سجل العمليات والأحداث الاستراتيجية";
       document.getElementById("infoModalBody").innerHTML = state.logs.length === 0
-        ? `<div class="info-box" style="font-size:12px; color:#94a3b8;">لا توجد سجلات بعد.</div>`
-        : state.logs.map(l => `
-          <div class="info-box" style="padding:7px 9px; font-size:11.5px;">
-            <span style="color:var(--gold-light); font-weight:800;">[الدور ${l.turn}]</span> ${l.text}
+        ? `<div class="info-box"><span style="font-size:12px; color:#94a3b8;">لا توجد أحداث مسجلة بعد.</span></div>`
+        : state.logs.map(item => `
+          <div class="info-box" style="padding:7px 10px;">
+            <span style="font-size:10px; color:var(--gold-light); font-weight:800;">[الدور ${item.turn}]</span>
+            <span style="font-size:11.5px; color:#e2e8f0; margin-right:6px;">${item.text}</span>
           </div>
         `).join("");
       document.getElementById("infoModal").classList.remove("hidden");
@@ -3520,56 +3883,31 @@
 
     function endTurn() {
       if (!state) return;
-      const p = getPlayer();
+      const player = getPlayer();
       const st = getTotalStats();
+
       state.turn += 1;
       state.ap = state.maxAp;
-
-      p.money = Number((p.money + st.income).toFixed(2));
+      player.money = Number((player.money + st.income).toFixed(2));
 
       const vassals = getPlayerVassals();
-      const rebellingVassals = [];
       vassals.forEach(v => {
-        if (typeof v.peopleApproval !== "number") v.peopleApproval = 45;
         const terms = v.vassalTerms || { oilPct: 65, tradePct: 50 };
-        const pressure = ((terms.oilPct + terms.tradePct) > 135) ? 4 : -2;
-        v.peopleApproval = clamp(v.peopleApproval + pressure, 0, 100);
-        v.money = Number((v.money + Math.max(0.4, v.income * 0.35)).toFixed(2));
-
-        const coupChance = clamp((100 - v.peopleApproval) * 0.0045, 0.01, 0.45);
-        if (v.peopleApproval < 32 && Math.random() < coupChance) {
-          rebellingVassals.push(v);
+        const keptRatio = clamp((100 - terms.tradePct * 0.5) / 100, 0.35, 0.95);
+        v.money = Number((v.money + v.income * keptRatio).toFixed(2));
+        if ((v.peopleApproval ?? 50) < 32 && Math.random() < 0.25) {
+          v.peopleApproval = clamp((v.peopleApproval ?? 25) + 8, 10, 95);
+          addLog(`⚠️ اضطرابات محلية في التابعة ${v.name}؛ تم احتواؤها وتعزيز الأمن هناك.`);
         }
-      });
-
-      rebellingVassals.forEach(v => {
-        v.owner = v.id;
-        v.vassalTerms = null;
-        v.peopleApproval = 62;
-        v.infantry += 18;
-        v.tanks += 35;
-        if (!p.atWarWith.includes(v.id)) p.atWarWith.push(v.id);
-        if (!v.atWarWith.includes(p.id)) v.atWarWith.push(p.id);
-        state.relations[v.id] = -85;
-        addLog(`🚨 انقلاب شعبي وعسكري في الدولة التابعة ${v.flag} ${v.name} وأعلنت الاستقلال والدخول في حرب!`);
       });
 
       const cb = state.centralBank;
       if (cb) {
-        const rateDiff = cb.interestRate - 4.5;
-        cb.inflation = clamp(Number((cb.inflation - rateDiff * 0.15 + (Math.random() * 0.2 - 0.1)).toFixed(1)), 0.8, 22);
-        cb.fxIndex = clamp(Number((cb.fxIndex + rateDiff * 0.35 + (Math.random() * 0.4 - 0.2)).toFixed(1)), 70, 130);
-        if (cb.reserve > 0) {
-          p.money = Number((p.money + cb.reserve * 0.015).toFixed(2));
-        }
+        if (cb.interestRate > 5.0) cb.inflation = clamp(Number((cb.inflation - 0.2).toFixed(1)), 0.5, 25);
+        else cb.inflation = clamp(Number((cb.inflation + 0.1).toFixed(1)), 0.5, 25);
       }
 
-      if (state.turn % 3 === 0) {
-        addLog(`📡 تقارير الدور ${state.turn}: الميزانية ${fmtMoney(p.money)} والدخل +${fmtMoney(st.income)}/دور.`);
-      } else {
-        addLog(`⏭️ بدأ الدور ${state.turn}. تم تحصيل الدخل (${fmtMoney(st.income)}) وتجديد نقاط القيادة (${state.ap}/${state.maxAp} ⚡).`);
-      }
-
+      addLog(`⏭️ بدأ الدور ${state.turn}: أُضيف ${fmtMoney(st.income)} إلى الميزانية وتجددت نقاط القيادة (${state.maxAp} ⚡).`);
       saveGame();
       updateHUD();
       renderWorldPolygons();
@@ -3577,23 +3915,37 @@
       renderCommandDrawer();
     }
 
-    function bindEvents() {
+    function setupEvents() {
       document.getElementById("countrySearchInput").addEventListener("input", renderCountryCards);
 
-      document.getElementById("resumeSavedBtn").addEventListener("click", () => {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      const resumeBtn = document.getElementById("resumeSavedBtn");
+      if (savedRaw) {
+        resumeBtn.classList.remove("hidden");
+        resumeBtn.addEventListener("click", () => {
+          try {
+            const parsed = JSON.parse(savedRaw);
             if (parsed && parsed.countries && parsed.countries[parsed.playerId]) {
               state = parsed;
+              if (!state.allyStaging) state.allyStaging = {};
+              if (!state.frontProgress) state.frontProgress = {};
+              if (!state.allyReactions) state.allyReactions = {};
+              GEO_COUNTRIES.forEach(row => {
+                const id = row[0];
+                if (state.countries[id]) {
+                  state.countries[id].pathD = ringsToSvgPath(row[17]);
+                  state.countries[id].center = projectLonLat(row[18][0], row[18][1]);
+                  state.countries[id].cities = (row[19] || []).map(([cn, role, clon, clat]) => {
+                    const [cx, cy] = projectLonLat(clon, clat);
+                    return [cn, role, cx, cy];
+                  });
+                }
+              });
               enterGame();
             }
-          }
-        } catch (e) {
-          // Ignore parse errors
-        }
-      });
+          } catch (e) {}
+        });
+      }
 
       document.getElementById("endTurnBtn").addEventListener("click", endTurn);
       document.getElementById("openSummitBtn").addEventListener("click", openSummitModal);
@@ -3611,31 +3963,24 @@
         if (!state) return;
         state.selectedId = state.playerId;
         activeTab = "admin";
-        const p = getPlayer();
-        const [cx, cy] = p.center;
-        mapView.scale = Math.max(mapView.scale, 2.35);
-        mapView.tx = 500 - cx * mapView.scale;
-        mapView.ty = 230 - cy * mapView.scale;
-        applyMapTransform();
         renderWorldPolygons();
         renderSmartBadges();
         renderCommandDrawer();
       });
 
       document.getElementById("toggleDrawerSizeBtn").addEventListener("click", () => {
-        const drawer = document.getElementById("commandDrawer");
-        if (drawer.classList.contains("expanded")) {
-          drawer.classList.remove("expanded");
-          drawer.classList.add("collapsed");
-        } else if (drawer.classList.contains("collapsed")) {
-          drawer.classList.remove("collapsed");
+        const dr = document.getElementById("commandDrawer");
+        if (dr.classList.contains("expanded")) {
+          dr.classList.remove("expanded");
+        } else if (dr.classList.contains("collapsed")) {
+          dr.classList.remove("collapsed");
         } else {
-          drawer.classList.add("expanded");
+          dr.classList.add("expanded");
         }
       });
 
-      document.getElementById("zoomInBtn").addEventListener("click", () => zoomAtPoint(1.35));
-      document.getElementById("zoomOutBtn").addEventListener("click", () => zoomAtPoint(0.74));
+      document.getElementById("zoomInBtn").addEventListener("click", () => zoomAtPoint(1.28));
+      document.getElementById("zoomOutBtn").addEventListener("click", () => zoomAtPoint(0.78));
       document.getElementById("resetZoomBtn").addEventListener("click", () => {
         mapView = { scale: 2.35, tx: -1075, ty: -235 };
         applyMapTransform();
@@ -3646,8 +3991,7 @@
       const svg = document.getElementById("worldMapSvg");
       svg.addEventListener("wheel", e => {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.2 : 0.83;
-        zoomAtPoint(factor, e.clientX, e.clientY);
+        zoomAtPoint(e.deltaY < 0 ? 1.18 : 0.84, e.clientX, e.clientY);
       }, { passive: false });
 
       svg.addEventListener("pointerdown", e => {
@@ -3658,284 +4002,130 @@
 
       window.addEventListener("pointermove", e => {
         if (!isDraggingMap || e.pointerType === "touch") return;
-        const dx = (e.clientX - dragStart.x) * 1.15;
-        const dy = (e.clientY - dragStart.y) * 1.15;
+        const p1 = clientToSvgPoint(dragStart.x, dragStart.y);
+        const p2 = clientToSvgPoint(e.clientX, e.clientY);
+        mapView.tx += (p2.x - p1.x);
+        mapView.ty += (p2.y - p1.y);
         dragStart = { x: e.clientX, y: e.clientY };
-        mapView.tx += dx;
-        mapView.ty += dy;
         applyMapTransform();
-        renderSmartBadges();
       });
 
-      window.addEventListener("pointerup", () => {
-        setTimeout(() => { isDraggingMap = false; }, 20);
+      window.addEventListener("pointerup", e => {
+        if (e.pointerType === "touch") return;
+        if (isDraggingMap) {
+          setTimeout(() => { isDraggingMap = false; }, 30);
+          renderCitiesAndProvinces();
+          renderSmartBadges();
+        }
       });
 
       svg.addEventListener("touchstart", e => {
         if (e.touches.length === 1) {
-          isDraggingMap = true;
-          dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 2) {
           isDraggingMap = false;
+          dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          pinchStartDist = null;
+        } else if (e.touches.length === 2) {
+          isDraggingMap = true;
           const dx = e.touches[0].clientX - e.touches[1].clientX;
           const dy = e.touches[0].clientY - e.touches[1].clientY;
           pinchStartDist = Math.hypot(dx, dy);
           pinchStartScale = mapView.scale;
         }
-      }, { passive: true });
+      }, { passive: false });
 
       svg.addEventListener("touchmove", e => {
-        if (e.touches.length === 1 && isDraggingMap) {
-          const dx = (e.touches[0].clientX - dragStart.x) * 1.1;
-          const dy = (e.touches[0].clientY - dragStart.y) * 1.1;
-          dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-          mapView.tx += dx;
-          mapView.ty += dy;
-          applyMapTransform();
-          renderSmartBadges();
+        if (e.touches.length === 1 && !pinchStartDist) {
+          const moveDist = Math.hypot(e.touches[0].clientX - dragStart.x, e.touches[0].clientY - dragStart.y);
+          if (moveDist > 5) {
+            e.preventDefault();
+            isDraggingMap = true;
+            const p1 = clientToSvgPoint(dragStart.x, dragStart.y);
+            const p2 = clientToSvgPoint(e.touches[0].clientX, e.touches[0].clientY);
+            mapView.tx += (p2.x - p1.x);
+            mapView.ty += (p2.y - p1.y);
+            dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            applyMapTransform();
+          }
         } else if (e.touches.length === 2 && pinchStartDist) {
+          e.preventDefault();
           const dx = e.touches[0].clientX - e.touches[1].clientX;
           const dy = e.touches[0].clientY - e.touches[1].clientY;
           const dist = Math.hypot(dx, dy);
-          const nextScale = clamp(pinchStartScale * (dist / pinchStartDist), 0.85, 28.0);
-          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-          const anchor = clientToSvgPoint(midX, midY);
-          const wx = (anchor.x - mapView.tx) / mapView.scale;
-          const wy = (anchor.y - mapView.ty) / mapView.scale;
-          mapView.scale = nextScale;
-          mapView.tx = anchor.x - wx * mapView.scale;
-          mapView.ty = anchor.y - wy * mapView.scale;
-          applyMapTransform();
+          if (dist > 10) {
+            const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+            const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+            const targetFactor = clamp((pinchStartScale * (dist / pinchStartDist)) / mapView.scale, 0.75, 1.45);
+            zoomAtPoint(targetFactor, midX, midY);
+          }
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchend", () => {
+        if (isDraggingMap) {
+          setTimeout(() => { isDraggingMap = false; }, 50);
           renderCitiesAndProvinces();
           renderSmartBadges();
         }
-      }, { passive: true });
-
-      svg.addEventListener("touchend", () => {
         pinchStartDist = null;
-        setTimeout(() => { isDraggingMap = false; }, 30);
       });
 
-      document.getElementById("closeAttackModalBtn").addEventListener("click", () => document.getElementById("attackModal").classList.add("hidden"));
-      document.getElementById("atkInfSlider").addEventListener("input", e => { if (attackDraft) { attackDraft.infantry = Number(e.target.value); updateAtkPreview(); } });
-      document.getElementById("atkTankSlider").addEventListener("input", e => { if (attackDraft) { attackDraft.tanks = Number(e.target.value); updateAtkPreview(); } });
-      document.getElementById("atkAirSlider").addEventListener("input", e => { if (attackDraft) { attackDraft.air = Number(e.target.value); updateAtkPreview(); } });
-      document.getElementById("atkMisSlider").addEventListener("input", e => { if (attackDraft) { attackDraft.missiles = Number(e.target.value); updateAtkPreview(); } });
+      document.getElementById("closeAttackModalBtn").addEventListener("click", () => {
+        setAttackAlert("");
+        document.getElementById("attackModal").classList.add("hidden");
+      });
+
       document.getElementById("launchAttackBtn").addEventListener("click", launchPlannedAttack);
 
-      document.getElementById("closeConquestModalBtn").addEventListener("click", () => document.getElementById("conquestModal").classList.add("hidden"));
+      [["infantry", "atkInfSlider"], ["tanks", "atkTankSlider"], ["air", "atkAirSlider"], ["missiles", "atkMisSlider"]].forEach(([k, id]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          if (!attackDraft) return;
+          setAttackAlert("");
+          attackDraft[k] = Number(e.target.value);
+          updateAtkPreview();
+        });
+      });
+
+      document.getElementById("closeConquestModalBtn").addEventListener("click", () => {
+        conquestDraft = null;
+        document.getElementById("conquestModal").classList.add("hidden");
+      });
+
       document.getElementById("confirmAnnexBtn").addEventListener("click", confirmAnnexation);
-      document.getElementById("confirmVassalBtn").addEventListener("click", confirmVassalization);
+      document.getElementById("confirmVassalBtn").addEventListener("click", confirmVassalage);
+
+      [["infantry", "vasInfSlider"], ["tanks", "vasTankSlider"], ["air", "vasAirSlider"], ["missiles", "vasMisSlider"]].forEach(([k, id]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          if (!conquestDraft) return;
+          conquestDraft.stay[k] = Number(e.target.value);
+          updateConquestLabels();
+        });
+      });
+
+      document.getElementById("vasOilPctSlider").addEventListener("input", e => {
+        if (!conquestDraft) return;
+        conquestDraft.terms.oilPct = Number(e.target.value);
+        updateConquestLabels();
+      });
+      document.getElementById("vasTradePctSlider").addEventListener("input", e => {
+        if (!conquestDraft) return;
+        conquestDraft.terms.tradePct = Number(e.target.value);
+        updateConquestLabels();
+      });
+      document.getElementById("vasSeizePctSlider").addEventListener("input", e => {
+        if (!conquestDraft) return;
+        conquestDraft.terms.seizePct = Number(e.target.value);
+        updateConquestLabels();
+      });
+
       document.getElementById("presetStayAllBtn").addEventListener("click", () => applyConquestPreset("stayAll"));
       document.getElementById("presetHalfBtn").addEventListener("click", () => applyConquestPreset("half"));
       document.getElementById("presetReturnAllBtn").addEventListener("click", () => applyConquestPreset("returnAll"));
-
-      document.getElementById("vasInfSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.stay.infantry = Number(e.target.value); updateConquestLabels(); } });
-      document.getElementById("vasTankSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.stay.tanks = Number(e.target.value); updateConquestLabels(); } });
-      document.getElementById("vasAirSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.stay.air = Number(e.target.value); updateConquestLabels(); } });
-      document.getElementById("vasMisSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.stay.missiles = Number(e.target.value); updateConquestLabels(); } });
-
-      document.getElementById("vasOilPctSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.terms.oilPct = Number(e.target.value); updateConquestLabels(); } });
-      document.getElementById("vasTradePctSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.terms.tradePct = Number(e.target.value); updateConquestLabels(); } });
-      document.getElementById("vasSeizePctSlider").addEventListener("input", e => { if (conquestDraft) { conquestDraft.terms.seizePct = Number(e.target.value); updateConquestLabels(); } });
-
-      window.addEventListener("resize", () => {
-        if (state) renderSmartBadges();
-      });
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      bindEvents();
+      setupEvents();
       initSelectionScreen();
-
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.countries && parsed.countries[parsed.playerId]) {
-            const pName = parsed.countries[parsed.playerId].name || "الدولة";
-            const btn = document.getElementById("resumeSavedBtn");
-            btn.textContent = `▶ متابعة الحفظ التلقائي (${pName} • الدور ${parsed.turn || 1})`;
-            btn.classList.remove("hidden");
-          }
-        }
-      } catch (e) {
-        // Ignore storage read issues
-      }
     });
   </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/datamaps/0.5.9/datamaps.world.min.js"></script>
-<script>/*MAPFIX3*/(function mapFix() {
-  const IDS = {SA:"SAU",AE:"ARE",QA:"QAT",KW:"KWT",OM:"OMN",YE:"YEM",IQ:"IRQ",SY:"SYR",JO:"JOR",EG:"EGY",LY:"LBY",TN:"TUN",DZ:"DZA",MA:"MAR",SD:"SDN",ET:"ETH",TR:"TUR",UA:"UKR",IR:"IRN",PK:"PAK",IN:"IND",CN:"CHN",JP:"JPN",KR:"KOR",RU:"RUS",DE:"DEU",FR:"FRA",UK:"GBR",IT:"ITA",ES:"ESP",US:"USA",CA:"CAN",MX:"MEX",BR:"BRA",AR:"ARG",NG:"NGA",AU:"AUS"};
-  const paths = {};
-  let others = "", down = null;
-  const fail = m => { console.error(m); if (parent !== window) parent.postMessage({ e: m }, "*"); };
-
-  function toPath(geom) {
-    if (!geom) return "";
-    const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
-    let d = "";
-    polys.forEach(poly => poly.forEach(ring => {
-      let prev = ring[0][0], min = prev, max = prev;
-      const pts = ring.map(([lon, lat]) => {
-        while (lon - prev > 180) lon -= 360;
-        while (lon - prev < -180) lon += 360;
-        prev = lon; min = Math.min(min, lon); max = Math.max(max, lon);
-        return [lon, lat];
-      });
-      const shifts = [0];
-      if (max > 180) shifts.push(-360);
-      if (min < -180) shifts.push(360);
-      shifts.forEach(s => { d += "M" + pts.map(([x, y]) => projectLonLat(x + s, y).join(",")).join("L") + "Z"; });
-    }));
-    return d;
-  }
-
-  try {
-    const topo = Datamap.prototype.worldTopo, obj = topo.objects.world;
-    topojson.feature(topo, obj).features.forEach(f => {
-      const key = Object.keys(IDS).find(k => IDS[k] === f.id);
-      if (key) paths[key] = toPath(f.geometry);
-      else if (f.id !== "ATA" && f.id !== "ESH") others += toPath(f.geometry);
-    });
-    paths.MA = toPath(topojson.merge(topo, obj.geometries.filter(g => g.id === "MAR" || g.id === "ESH")));
-  } catch (err) {
-    fail("تعذر تحميل بيانات الخريطة: " + err.message);
-    return;
-  }
-
-  renderWorldPolygons = function () {
-    const layer = document.getElementById("countriesLayer");
-    if (!layer || !state) return;
-    const common = 'stroke-linejoin="round" fill-rule="evenodd" vector-effect="non-scaling-stroke"';
-    let html = `<path d="${others}" fill="#1e293b" stroke="rgba(148,163,184,.3)" stroke-width="0.6" ${common}/>`;
-    Object.values(state.countries).forEach(c => {
-      const target = c.annexedInto || c.id;
-      const sel = target === state.selectedId;
-      html += `<path d="${paths[c.id] || c.pathD}" data-cid="${target}" fill="${getCountryFillColor(c)}" stroke="${sel ? "#fde047" : "rgba(226,232,240,.45)"}" stroke-width="${sel ? 2 : 0.7}" ${common} style="cursor:pointer"/>`;
-    });
-    layer.innerHTML = html;
-    layer.onpointerdown = e => { down = [e.clientX, e.clientY]; };
-    layer.querySelectorAll("[data-cid]").forEach(el => {
-      el.onclick = e => {
-        e.stopPropagation();
-        if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
-        const cid = el.dataset.cid;
-        state.selectedId = cid;
-        activeTab = cid === state.playerId || state.countries[cid].owner === state.playerId ? "admin" : "war";
-        renderWorldPolygons(); renderSmartBadges(); renderCommandDrawer();
-      };
-    });
-    renderCitiesAndProvinces();
-  };
-})()</script>
-<script>(function worldFix() {
-  const A3 = "AFAFG ALALB AOAGO AMARM ATAUT AZAZE BSBHS BHBHR BDBGD BYBLR BEBEL BZBLZ BJBEN BTBTN BOBOL BABIH BWBWA BNBRN BGBGR BFBFA BIBDI KHKHM CMCMR CVCPV CFCAF TDTCD CLCHL COCOL KMCOM CGCOG CDCOD CRCRI CICIV HRHRV CUCUB CYCYP CZCZE DKDNK DJDJI DODOM ECECU SVSLV GQGNQ ERERI EEEST SZSWZ FJFJI FIFIN GAGAB GMGMB GEGEO GHGHA GRGRC GLGRL GTGTM GNGIN GWGNB GYGUY HTHTI HNHND HUHUN ISISL IDIDN IEIRL ILISR JMJAM KZKAZ KEKEN KPPRK KGKGZ LALAO LVLVA LBLBN LSLSO LRLBR LTLTU LULUX MGMDG MWMWI MYMYS MVMDV MLMLI MTMLT MRMRT MUMUS MDMDA MNMNG MEMNE MZMOZ MMMMR NANAM NPNPL NLNLD NZNZL NINIC NENER MKMKD NONOR PSPSE PSPSX PAPAN PGPNG PYPRY PEPER PHPHL PLPOL PTPRT PRPRI ROROU RWRWA SNSEN RSSRB SLSLE SGSGP SKSVK SISVN SBSLB SOSOM ZAZAF SSSSD SSSDS LKLKA SRSUR SESWE CHCHE TWTWN TJTJK TZTZA THTHA TLTLS TGTGO TTTTO TMTKM UGUGA UYURY UZUZB VUVUT VEVEN VNVNM ZMZMB ZWZWE AEARE ARARG AUAUS BRBRA CACAN CNCHN DZDZA EGEGY ESESP ETETH FRFRA GBGBR DEDEU ININD IQIRQ IRIRN ITITA JOJOR JPJPN KRKOR KWKWT LYLBY MAMAR MXMEX NGNGA OMOMN PKPAK QAQAT RURUS SASAU SDSDN SYSYR TNTUN TRTUR UAUKR USUSA YEYEM";
-  const CAPS = "BH:المنامة,50.58,26.22|LB:بيروت,35.5,33.89|PS:القدس الشرقية,35.23,31.78|AF:كابل,69.17,34.53|KZ:أستانا,71.43,51.13|UZ:طشقند,69.24,41.3|TM:عشق آباد,58.38,37.96|SO:مقديشو,45.32,2.05|DJ:جيبوتي,43.14,11.59|ER:أسمرة,38.93,15.32|MR:نواكشوط,-15.98,18.09|ML:باماكو,-8,12.65|NE:نيامي,2.11,13.51|TD:نجامينا,15.04,12.13|SS:جوبا,31.58,4.85|KE:نيروبي,36.82,-1.29|ZA:بريتوريا,28.19,-25.75|ID:جاكرتا,106.85,-6.21|MY:كوالالمبور,101.69,3.14|TH:بانكوك,100.5,13.76|VN:هانوي,105.85,21.03|PH:مانيلا,120.98,14.6|BD:دكا,90.41,23.81|PL:وارسو,21.01,52.23|NL:أمستردام,4.9,52.37|BE:بروكسل,4.35,50.85|SE:ستوكهولم,18.07,59.33|NO:أوسلو,10.75,59.91|GR:أثينا,23.73,37.98|RO:بوخارست,26.1,44.43|PT:لشبونة,-9.14,38.72|CH:برن,7.45,46.95|AT:فيينا,16.37,48.21|VE:كاراكاس,-66.9,10.49|CO:بوغوتا,-74.07,4.71|PE:ليما,-77.04,-12.05|CL:سانتياغو,-70.67,-33.45|CU:هافانا,-82.37,23.11|KP:بيونغ يانغ,125.75,39.03";
-  const BOX = {}, ids = {}, caps = {};
-  A3.split(" ").forEach(s => { ids[s.slice(2)] = s.slice(0, 2) === "GB" ? "UK" : s.slice(0, 2); });
-  CAPS.split("|").forEach(s => { const [id, v] = s.split(":"), [n, x, y] = v.split(","); caps[id] = [n, "العاصمة", +x, +y]; });
-  try {
-    const names = new Intl.DisplayNames(["ar"], { type: "region" });
-    const topo = Datamap.prototype.worldTopo, obj = topo.objects.world;
-    const have = new Set(GEO_COUNTRIES.map(r => r[0]));
-    topojson.feature(topo, obj).features.forEach(f => {
-      const id = ids[f.id];
-      if (!id || !f.geometry) return;
-      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-      let best = null;
-      const rings = polys.map(p => {
-        let prev = p[0][0][0];
-        const r = p[0].map(([x, y]) => { while (x - prev > 180) x -= 360; while (x - prev < -180) x += 360; prev = x; return [x, y]; });
-        const xs = r.map(q => q[0]), ys = r.map(q => q[1]);
-        const a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
-        const area = (b - a) * (d - c);
-        if (!best || area > best.area) best = { area, w: b - a, x: (a + b) / 2, y: (c + d) / 2 };
-        return r;
-      });
-      BOX[id] = best.w / 360 * 1000;
-      if (have.has(id)) return;
-      have.add(id);
-      const { x, y } = best;
-      const cont = ["BH", "LB", "PS", "IL"].includes(id) ? "الشرق الأوسط"
-        : x < -30 ? (y > 12 ? "أمريكا الشمالية" : "أمريكا الجنوبية")
-        : x > 130 && y < 0 ? "أوقيانوسيا"
-        : (y > 36 && x < 45) || id === "CY" ? "أوروبا"
-        : (x < 52 && y < 38) || (x < 60 && y < 0) ? "أفريقيا" : "آسيا";
-      const s = Math.min(1, Math.sqrt(best.area) / 30);
-      const n = id === "PS" ? "فلسطين" : names.of(id);
-      const flag = String.fromCodePoint(...[...id].map(ch => 127397 + ch.charCodeAt(0)));
-      const money = Math.round(10 + s * 90);
-      const cap = caps[id];
-      GEO_COUNTRIES.push([id, n, n, cap ? cap[0] : "—", "جمهوري", flag, cont, money, +(money * 0.07).toFixed(1), id === "KZ" ? 1.9 : id === "VE" ? 0.8 : 0.05, 70, Math.round(20 + s * 80), Math.round(40 + s * 150), Math.round(10 + s * 40), Math.round(4 + s * 20), 1, false, rings, [x, y], cap ? [cap] : []]);
-    });
-    const g = obj.geometries;
-    topojson.neighbors(g).forEach((list, i) => {
-      const a = ids[g[i].id];
-      if (a) list.forEach(j => {
-        const b = ids[g[j].id];
-        NEIGHBOR_MAP[a] = NEIGHBOR_MAP[a] || [];
-        if (b && b !== a && !NEIGHBOR_MAP[a].includes(b)) NEIGHBOR_MAP[a].push(b);
-      });
-    });
-  } catch (e) {
-    console.error(e);
-    if (parent !== window) parent.postMessage({ e: "تعذرت إضافة الدول: " + e.message }, "*");
-  }
-
-  renderCitiesAndProvinces = () => renderSmartBadges();
-  renderSmartBadges = function () {
-    const svg = document.getElementById("worldMapSvg"), ctm = svg && svg.getScreenCTM();
-    if (!ctm || !state) return;
-    const k = ctm.a * mapView.scale, used = [];
-    const free = (x, y, w, h, force) => {
-      if (!force && used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < (u[3] + h) / 2)) return false;
-      used.push([x, y, w, h]);
-      return true;
-    };
-    const text = (x, y, t, px, color) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${px / k}" font-weight="700" fill="${color}" stroke="#040811" stroke-width="${2.5 / k}" paint-order="stroke">${t}</text>`;
-    const rank = c => (c.id === state.selectedId ? 2e6 : 0) + (c.id === state.playerId ? 1e6 : 0) + (BOX[c.id] || 0);
-    const list = Object.values(state.countries).filter(c => !c.annexedInto).sort((a, b) => rank(b) - rank(a));
-    let labels = "", cities = "";
-    list.forEach(c => {
-      const [x, y] = c.center, sel = c.id === state.selectedId;
-      const w = c.name.length * 6;
-      if (!sel && (BOX[c.id] || 0) * k < w * 0.8) return;
-      if (free(x * k, y * k, w, 14, sel)) labels += text(x, y, c.name, 11, sel ? "#fde047" : "#f8fafc");
-    });
-    list.forEach(c => {
-      if ((BOX[c.id] || 0) * k < 140) return;
-      (c.cities || []).forEach(([n, role, x, y]) => {
-        if (free(x * k, y * k + 9, n.length * 5, 12)) cities += `<circle cx="${x}" cy="${y}" r="${2 / k}" fill="#fde047"/>` + text(x, y + 12 / k, n, 9, "#cbd5e1");
-      });
-    });
-    document.getElementById("provincesLayer").innerHTML = "";
-    const a = document.getElementById("badgesLayer"), b = document.getElementById("citiesLayer");
-    a.style.pointerEvents = b.style.pointerEvents = "none";
-    a.innerHTML = labels;
-    b.innerHTML = cities;
-  };
-
-  const css = document.createElement("style");
-  css.textContent = ".workspace,.drawer-body{min-height:0}.map-stage{min-height:120px}.top-hud{padding:5px 8px;gap:4px}.kpi-box{padding:3px 2px}";
-  document.head.appendChild(css);
-})()</script>
-<script>/*PERF1*/(function perfFix() {
-  const draw = renderSmartBadges;
-  let t = 0;
-  renderSmartBadges = () => {
-    clearTimeout(t);
-    t = setTimeout(() => {
-      draw();
-      const layer = document.getElementById("countriesLayer"), ctm = document.getElementById("worldMapSvg").getScreenCTM();
-      if (layer && ctm) layer.style.setProperty("--sw", 0.8 / (ctm.a * mapView.scale) + "px");
-    }, 150);
-  };
-  const css = document.createElement("style");
-  css.textContent = "#countriesLayer path{vector-effect:none;stroke-width:var(--sw,.3px)}";
-  document.head.appendChild(css);
-})()</script>
 </body>
 </html>
